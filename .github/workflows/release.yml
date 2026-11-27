@@ -47,7 +47,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: bash editions/get-checkpoint.sh
-      - name: Configure the guest and compare the exported VDI sector for sector
+      - name: Configure the guest, power it off cleanly, and compare the exported VDI
         run: |
           case "$EDITION" in
             xfce) label=Xfce; memory=3072 ;;

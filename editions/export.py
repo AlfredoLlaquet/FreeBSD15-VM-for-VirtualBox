@@ -13,7 +13,7 @@ import threading
 import time
 
 from emulator import machine
-from remote import Guest, available_port, checked
+from remote import Guest, available_port
 
 
 def finish_first_boot(work):
@@ -26,8 +26,7 @@ def finish_first_boot(work):
     (seed / "user-data").write_text(
         "#!/bin/sh\nset -eu\n"
         "sysrc nuageinit_enable=NO firstboot_pkg_upgrade_enable=NO sshd_enable=YES\n"
-        "rm -f /firstboot /firstboot-reboot /var/cache/nuageinit/runcmds /var/cache/nuageinit/user_data\n"
-        "service sshd onestatus >/dev/null 2>&1 || service sshd onestart\n")
+        "rm -f /firstboot /firstboot-reboot /var/cache/nuageinit/runcmds /var/cache/nuageinit/user_data\n")
     iso = work / "finish-firstboot.iso"
     subprocess.run(["genisoimage", "-quiet", "-V", "cidata", "-J", "-r", "-o", str(iso), str(seed)], check=True)
     return iso
@@ -50,6 +49,7 @@ def wait_for_login(guest, process, console):
             pass
         time.sleep(3)
     raise RuntimeError("Checkpoint login timed out: " + console.read_text(errors="replace")[-4000:])
+
 
 def main():
     edition = sys.argv[1]
@@ -88,9 +88,14 @@ def main():
                     url = f"http://10.0.2.2:{server.server_port}/{bundle}"
                     command = ("set -e; mkdir -p /tmp/mvm-edition; cd /tmp/mvm-edition; "
                                f"fetch -qo bundle.tgz {shlex.quote(url)}; tar -xzf bundle.tgz; "
-                               f"/bin/sh provision.sh {edition}; cd /; rm -r /tmp/mvm-edition; sync")
-                    print(checked(guest.root(command, 900), "Configure the selected desktop"), flush=True)
-                    guest.root("shutdown -p now", 120)
+                               f"/bin/sh provision.sh {edition}; cd /; rm -r /tmp/mvm-edition; sync; "
+                               "/sbin/shutdown -p now && echo MVM_SHUTDOWN_SCHEDULED")
+                    # Provisioning removes the build machine's SSH host keys. Request
+                    # the clean shutdown through the already authenticated connection.
+                    result = guest.root(command, 900)
+                    if "MVM_SHUTDOWN_SCHEDULED" not in result.stdout.splitlines():
+                        raise RuntimeError("The guest did not schedule a clean shutdown: " + result.stdout[-3500:])
+                    print(result.stdout, flush=True)
                     vm.wait(timeout=300)
                     if vm.returncode:
                         raise RuntimeError(f"QEMU exited with status {vm.returncode}")
