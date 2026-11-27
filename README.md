@@ -124,55 +124,93 @@ Use the desktop’s power menu when available. From any edition, run `su -` in a
 
 ## Nerd Section
 
-### Base system and disk layout
+### How the image is prepared and verified
 
-The image starts from the official FreeBSD 15.1-RELEASE/amd64 **BASIC-CLOUDINIT UFS** disk. `editions/checkpoint.py` pins the published SHA-256 of the compressed upstream image. QEMU expands the disk to 48 GiB before its first boot. FreeBSD’s `growfs` service expands the UFS filesystem. An ephemeral NoCloud seed supplies the package-install stage through FreeBSD’s own `nuageinit`. The downloadable disk boots independently of that seed. Inspect the result with `freebsd-version -kru`, `gpart show`, `df -h`, and `pkg info`.
+The first time the build starts FreeBSD, there is already an operating system on the disk. There is no graphical login, and the disk has yet to grow to its advertised size. By the time the same installation reaches VirtualBox, it can accept a password at a greeter, open a window, and bring up a network connection. The work in between explains a few otherwise curious choices, including why the Plasma edition uses an older package branch and recommends a single virtual CPU.
 
-| Session | Login and startup |
+#### Turning a cloud disk into a desktop disk
+
+The starting point is FreeBSD’s official `FreeBSD-15.1-RELEASE-amd64-BASIC-CLOUDINIT-ufs.qcow2.xz`. Its name tells you the architecture, the first-boot configuration it accepts, the Unix File System (UFS) inside it, QEMU’s copy-on-write disk format (QCOW2), and the compression used for delivery (XZ). The builder downloads it over HTTPS and checks the **compressed file** against the SHA-256 recorded in the build script before decompressing it. That pins the build to a particular upstream file. The expected value can also be looked up in the FreeBSD release directory. [Preparation script and pinned digest](editions/checkpoint.py) · [FreeBSD image and checksum manifest](https://download.freebsd.org/releases/VM-IMAGES/15.1-RELEASE/amd64/Latest/)
+
+QEMU’s disk utility then increases the disk’s virtual capacity to 48 GiB. This changes how many sectors the virtual controller can address. The filesystem has a separate idea of its own boundaries. During the first boot, FreeBSD’s `growfs` service makes the extra space usable inside the guest. Increasing the capacity from outside and growing the filesystem from inside are two distinct operations. You can see their results at either end of the process in the release’s `IMAGE-INFO.txt` and `verification.txt`.
+
+To pass instructions into the guest, the build attaches a tiny, temporary virtual CD labeled `cidata`. On it, `meta-data` supplies an instance identifier and hostname, and `user-data` contains the shell script for the chosen edition. FreeBSD’s first-boot utility, `nuageinit`, reads this **NoCloud** seed during startup. QEMU runs on the Ubuntu build host. The package commands on the seed execute inside FreeBSD, where the guest’s own tools choose and install their dependencies. All the “cloud” involved fits on a virtual CD attached to one machine. [FreeBSD’s account of nuageinit](https://www.freebsd.org/status/report-2025-07-2025-09/nuageinit/) · [Guest package script](guest/packages.sh)
+
+The timing of that first shutdown matters. Here the package stage powers the guest off from inside its own first-boot script. If the normal end-of-boot cleanup has yet to run, a leftover `/firstboot` marker and cached instructions can tell the next boot to do the job again. The builder disables the one-time services and clears the marker and cached commands. The export step also supplies a harmless final seed to handle checkpoints made before that cleanup was added. The release goes out as an ordinary bootable disk. Its next owner can start it with an empty optical drive. [First-boot cleanup and export](editions/export.py)
+
+#### From the package checkpoint to a portable VDI
+
+The powered-off, package-filled disk becomes an edition-specific **checkpoint**. To configure a desktop, the exporter opens a new QCOW2 overlay backed by that checkpoint. The overlay records the blocks written during configuration and gets the rest from its backing disk. It can therefore change the greeter, enable services, and install user settings without repeating the package installation. For this stage a temporary HTTP server on the build host supplies the configuration files to the guest. The settings themselves are installed on the disk.
+
+Provisioning selects the video console for the next boot and sets up the graphical session. It removes the build machine’s SSH host keys, DHCP leases, and generated machine identifiers. A published image is meant to be copied. Each installed copy should generate its own SSH server identity even though it started from the same download. The exporter requests a clean shutdown over the existing connection and waits for QEMU to exit before reading the disk for conversion. [Guest provisioning](guest/provision.sh)
+
+`qemu-img convert` reads the configured overlay together with its backing disk and produces one standalone Virtual Disk Image (VDI) for VirtualBox. Then `qemu-img compare` checks whether both representations return the same data at the same virtual disk addresses. This matters because the first sectors contain the partition table and boot code just as surely as later sectors contain the desktop. The files have different headers and allocation tables by design. Once the comparison passes, a SHA-256 hash records the exact bytes of the VDI that the project intends to publish. [QEMU disk image tools](https://www.qemu.org/docs/master/tools/qemu-img.html) · [Checking the downloaded VDI](#reading-the-release-evidence-and-checking-a-download)
+
+#### A login test with a keyboard, a screen, and a witness
+
+The exported disk now meets **VirtualBox 7.2.22**. The verifier gives it an independent, byte-for-byte copy of the VDI. Registering a disk can change its header, and a normal boot writes logs and generates fresh keys. Keeping a separate release copy lets the project check the original hash again after all that activity. VirtualBox provides a virtual keyboard and monitor. A temporary SSH connection through a host-loopback port gives the verifier a way to inspect the same guest from another direction. [VirtualBox machine definition](editions/vbox.py) · [Desktop verifier](editions/check.py)
+
+On GNOME the greeter has a running `gnome-shell` of its own. Counting that process as a successful login would be like counting the usher as the audience. The verifier waits for the greeter to paint the screen, types the account name, recognizes the password prompt, and enters the password through the virtual keyboard. After login it requires a shell process **owned by the desktop user**. On Plasma it looks for both `kwin_x11` and `plasmashell`, then inspects X11 windows for the panel. The Xfce check looks for the session manager, window manager, panel, and desktop process.
+
+The verifier then opens an xterm in the live graphical session. On GNOME and Plasma, a temporary autostart entry in the test copy gives it access to the same display and session environment as a program launched at login. It types `tty` and `id -un` into the terminal and reads the saved output through SSH. Plasma’s published test returned `/dev/pts/2` and `desktop`. That pseudo-terminal is the connection between xterm and the shell that received the keystrokes. Its number can change. A screenshot alone could never tell you which account received the input.
+
+The full test also authenticates through `su`, checks the address on `em0` and its default route, and fetches FreeBSD’s checksum list over HTTPS. Finally it requests a reboot, waits for a different `kern.boottime`, and checks for the greeter a second time. The cwm edition gets two extra exercises. Its keyboard shortcuts must open and close the file manager, and the desktop password must successfully unlock the screen. The release screenshots and `verification.txt` record different parts of this journey. [Example Plasma test report](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/releases/download/freebsd-15.1-plasma-46053271573-1/verification.txt)
+
+### How a 5.39 GB download becomes a 48 GiB disk
+
+The Plasma edition gives a worked example. The three archive volumes total **5.39 GB** to download. The extracted VDI is **14,966,522,368 bytes** on the host. VirtualBox presents a **48 GiB** disk, and `df -h /` in the guest reports a **45G** UFS root filesystem. Compression accounts for the download size. The VDI allocates space on the host as the guest writes to new blocks. The controller advertises the full capacity in GiB (1,073,741,824 bytes each), and the guest reports what one filesystem can use after partitioning and filesystem bookkeeping. [Plasma disk inventory](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/releases/download/freebsd-15.1-plasma-46053271573-1/IMAGE-INFO.txt)
+
+```sh
+gpart show -l
+df -h /
+mount
+```
+
+Inside FreeBSD, `gpart show -l` shows the boundaries and labels recorded in the GUID partition table (GPT). `df` reports the size, use, and available space on the mounted root filesystem. `mount` connects these views by showing that the root device is `/dev/gpt/rootfs`. You will also see an EFI system partition mounted at `/boot/efi`. That partition came with the upstream disk. The VM settings select which firmware actually starts this machine, and the published images completed their tests with legacy BIOS. [FreeBSD Handbook on storage](https://docs.freebsd.org/en/books/handbook/disks/)
+
+### Why GNOME and Plasma take different routes to the screen
+
+FreeBSD’s base release and its desktop packages have separate version histories. `freebsd-version -kru` reports the installed kernel, running kernel, and installed userland. This is handy just after a kernel update, when a reboot can still be pending. `pkg -vv` shows the configured package repositories. `pkg query '%n-%v'` lists installed package names and versions in the form used for `PACKAGES.txt`. Here `FreeBSD-ports` uses the official signing-key fingerprints in `/usr/share/keys/pkg`. Xfce, GNOME, and cwm use the **latest** branch. Plasma uses **quarterly**, whose versions move on a different schedule. Root can use `pkg update` and `pkg upgrade` to refresh and apply package updates for the configured repositories. [FreeBSD Handbook on packages and branches](https://docs.freebsd.org/en/books/handbook/ports/)
+
+The choice for Plasma came down to the display. Xorg is configured to use the VESA driver on VirtualBox’s BIOS framebuffer, with 1024×768 preferred and 800×600 as a fallback. This provided a visible display across the handoff from greeter to desktop. In the catalogs used for this release, the newer Plasma 6.8.3 used Wayland. Trying to run its compositor inside Xorg still called for DRI3 1.2, a direct-rendering interface that this virtual display did not supply. The quarterly repository provided a matched Plasma 6.7.5 and KWin X11. The resulting `plasma6-plasma-workspace-6.7.5_1` ran the complete desktop on this hardware profile. That final `_1` is the FreeBSD port revision. [KWin’s graphics capability check](https://github.com/KDE/kwin/blob/v6.8.3/src/backends/x11/x11_windowed_backend.cpp#L217) · [Package selection](guest/packages.sh) · [Plasma session script](guest/plasma-session.sh)
+
+| Edition | The path from authentication to applications |
 | --- | --- |
-| Xfce | xdm starts Xfce inside its own D-Bus session. |
-| GNOME | GDM starts the packaged GNOME Xorg session with system D-Bus and procfs. |
-| Plasma | xdm starts the packaged Plasma X11 session under ConsoleKit and D-Bus. KWin uses the BIOS framebuffer with compositing disabled. |
-| cwm | The FreeBSD cwm port and the X.Org xdm greeter from packages. The package `xlockmore` supplies the `xlock` command. |
+| Xfce | X.Org’s xdm reads `~/.xsession`. `dbus-run-session` supplies a message bus for programs in that login, then `startxfce4` brings up Xfce. The release records `xfce4-session-4.20.4`. |
+| GNOME | GDM presents the greeter and starts a GNOME Xorg session after authentication. FreeBSD starts the system D-Bus service and mounts procfs at `/proc`. The packaged `gnome-shell-47.10` runs the user’s desktop. |
+| KDE Plasma | xdm starts `~/.xsession`. It makes a private runtime directory when needed, requests software rendering, and runs `startplasma-x11` with ConsoleKit and a session bus. KWin manages windows with compositing disabled. |
+| cwm | xdm starts a short shell script and the FreeBSD port of OpenBSD’s cwm. The screen-locking command `xlock` comes from the `xlockmore` package. |
 
-The upstream [FreeBSD VM image directory](https://download.freebsd.org/releases/VM-IMAGES/15.1-RELEASE/amd64/Latest/) includes the compressed UFS disk and its checksum manifest. Xfce, GNOME and cwm use the signed **latest** FreeBSD 15 amd64 ports repository. Plasma uses the signed **quarterly** repository throughout the guest. Its Plasma 6.7.5 and KWin X11 are the newest matching X11 packages in the two catalogs used for these builds. Plasma 6.8.3 requires Wayland, and its nested X11 backend requires DRI3 1.2, which the virtual BIOS display does not provide. Each release records its exact package versions.
+The one-CPU recommendation for Plasma also comes from a particular observation. With two virtual CPUs, VirtualBox on a nested Intel build host stopped in its own device-lock code with `VERR_VMM_RING0_ASSERTION`. The verifier saves that host log and retries that specific failure on a fresh disk copy with one virtual CPU. The full 6 GiB Plasma test and a separate 4 GiB login test both passed with one. GNOME also reached its desktop at 4 GiB, with two CPUs. The full interactive trials for those two editions used 6 GiB. Xfce and cwm completed theirs at 3 GiB with two CPUs. The shorter 4 GiB trials end after login and desktop startup. [Retry condition and CPU accounting](editions/verify-desktop.sh)
 
-### Network, maintenance, and integration
+### Following a keystroke through the cwm edition
 
-FreeBSD uses DHCP on the emulated `em0` adapter. The public desktop account belongs to `wheel`. Incoming root SSH login is disabled, and the standard NAT profile forwards no ports. Provisioning removes SSH host keys, DHCP leases, and generated machine identifiers before export.
+Pressing **Super+M** illustrates how little machinery this desktop needs. In `~/.cwmrc` the `4-m` binding runs `xterm -e mc`. cwm recognizes the key combination, xterm creates a graphical terminal, and Midnight Commander runs inside it. **Super+E** starts PCManFM-Qt directly as a graphical application. **Super+T** starts or reattaches a named tmux session inside xterm, so the shell in tmux can outlive its terminal window. [cwm bindings](guest/cwm/home/.cwmrc) · [Installed keyboard guide](guest/cwm/KEYS.txt)
 
-The guest uses the Xorg VESA driver and VirtualBox’s BIOS framebuffer. The USB Tablet provides absolute pointing. FreeBSD’s `virtualbox-ose-additions-72` package is installed, with its optional guest driver and service disabled in this hardware profile. Xfce, GNOME, and Plasma disable its login client with a per-user XDG autostart override. The cwm session starts its own list of applications. The default configuration supports file transfers over the network. Use `pkg -vv` to inspect configured repositories, and use `pkg update` and `pkg upgrade` as root for package updates. Inspect `freebsd-version -kru` after base-system updates and reboot when the kernel changes.
+The login script creates a session D-Bus if necessary, merges X resources, and asks GTK applications to use dark colors. feh sets the wallpaper. tint2 draws the panel and task list, and Conky paints system statistics in its own X11 window. Picom uses XRender to combine window contents on this display. dunst handles notifications and Parcellite remembers the guest’s X11 clipboard entries. The last line, `exec cwm`, replaces the shell with the window manager. Exiting cwm ends that login and lets xdm present another greeter. [Complete session script](guest/cwm/bin/mvm-cwm-session)
 
-### The cwm environment
+To change the look of one component, follow the program that draws it. xterm gets its green foreground and JetBrains Mono font from `~/.Xresources`. The one-pixel focused border belongs to cwm. GTK settings and the Qt 6 style selected through `qt6ct` give applications a common appearance. `~/.config/tint2/tint2rc` controls the panel, and `~/.config/conky/conky.conf` controls the monitor. In the cwm test, `fc-match` confirms the actual font and the verifier locates the Poppler plugin Zathura uses to open PDFs. [Shipped configuration files](guest/cwm/home/.config) · [X resources](guest/cwm/home/.Xresources)
 
-| Function | Programs and configuration |
+Print Screen calls a script that gives `scrot` a timestamped PNG filename. LXAppearance edits GTK appearance settings. Vim and Geany offer terminal and graphical editors, Firefox handles the web, and mpv plays media. Fastfetch prints a one-time system summary while Conky samples the running system. [Screenshot script](guest/cwm/bin/mvm-screenshot) · [Application selection](guest/packages.sh)
+
+### What the guest can see of its host
+
+FreeBSD sees the emulated Intel network adapter as `em0`. Its `SYNCDHCP` setting requests a lease during interface startup. The Plasma report shows `10.0.2.15` for the guest and `10.0.2.2` for the default gateway. VirtualBox translates outgoing connections through the host. The standard setup has no incoming port forward. To inspect a live copy, `ifconfig em0` answers whether it has an address, while `route -n get default` identifies where it will send traffic destined for other networks. SSH accepts the regular account, and a member of `wheel` can use `su -` for administration. Direct root SSH login is disabled.
+
+The USB tablet reports an absolute pointer position, which is why the mouse can track the host pointer even with the guest integration services disabled. The `virtualbox-ose-additions-72` package is installed. This profile leaves `vboxguest` and `vboxservice` disabled, and an XDG autostart override suppresses the login client on the full desktops. The cwm session starts its own list of clients. With these settings, the display modes come from the guest’s Xorg configuration, and files can travel over the network. [Guest hardware configuration](guest/provision.sh) · [VirtualBox 7.2 User Guide](https://docs.oracle.com/en/virtualization/virtualbox/7.2/user/)
+
+### Reading the release evidence and checking a download
+
+| Release file | What you can learn from it |
 | --- | --- |
-| Shell and navigation | cwm, dmenu, tint2, xterm, tmux, PCManFM-Qt, Midnight Commander |
-| Background and X11 services | feh, picom with `backend = "xrender"`, X11 Conky, dunst, xlock, scrot, Parcellite |
-| Reading, editing, and media | Vim, Geany, Firefox, Zathura with the Poppler PDF plugin, mpv, Fastfetch |
-| Appearance | JetBrains Mono, LXAppearance, dark Adwaita GTK and Qt styles, charcoal surfaces, muted-gold focus, green terminal text |
+| `IMAGE-INFO.txt` | The source commit, package-preparation and verification runs, tested RAM and CPU count, virtual capacity, VDI byte length, and VDI hash. |
+| `PACKAGES.txt` | The exact package versions and FreeBSD port revisions present on the tested disk. |
+| `verification.txt` and `4096-MiB.txt` | The full run records the session, terminal, network, and second boot. GNOME and Plasma have a separate report for the lower-memory login trial. |
+| `before-login.png`, `desktop.png`, `terminal.png` | The greeter, the user’s workspace, and the terminal as seen from the virtual monitor. |
 
-The session script loads X resources, starts the daemons, paints the wallpaper, and hands control to cwm. Adjust shortcuts in `~/.cwmrc`, the panel in `~/.config/tint2/tint2rc`, Conky in `~/.config/conky/conky.conf`, and the compositor in `~/.config/picom/picom.conf`. Parcellite manages the guest’s X11 clipboard. The keyboard guide is installed under `/usr/local/share/mvm/`.
+Each numbered 7-Zip volume has an entry in `SHA256SUMS-downloads.txt`. Download all parts of one edition into a single directory before checking them. Linux can verify the set with `sha256sum -c SHA256SUMS-downloads.txt`. To check a file individually, use `sha256 filename` on either BSD, `shasum -a 256 filename` on macOS, or `Get-FileHash filename -Algorithm SHA256` in PowerShell, and compare the 64 hexadecimal digits. After extraction, the archive’s `SHA256SUMS` identifies the VDI itself. Verify it **before its first boot**, when its bytes still match the published disk.
 
-### Build, verification, and checksums
-
-The package stage boots the official system with QEMU, installs packages, and saves a powered-off QCOW2 checkpoint per edition. The release stage configures that edition, exports a standalone, dynamically allocated VDI, and compares its guest-visible sectors with the source. VirtualBox boots a disposable byte-for-byte copy of the exported VDI. The build checks the original file’s SHA-256 again after the graphical tests and after extraction from the archive. The following files accompany the numbered archives.
-
-| Release file | What to inspect |
-| --- | --- |
-| `IMAGE-INFO.txt` | Source commit, package preparation run, verification run, virtual capacity, extracted file size, and the VDI’s SHA-256. |
-| `PACKAGES.txt` | Installed packages, including their exact versions and port revisions. |
-| `verification.txt` | Guest identity, graphical login, interactive xterm and its pseudo-terminal, DHCP address, default route, and two distinct boot times. The cwm report also records the file-manager and lock/unlock tests. |
-| `4096-MiB.txt` | The separate 4 GiB login test for GNOME or Plasma. The full interactive test uses the recommended memory. |
-| `before-login.png`, `desktop.png`, `terminal.png` | The greeter, the logged-in desktop, and the interactive terminal captured from the virtual monitor. |
-
-On nested Intel runners, VirtualBox 7.2.22 occasionally stopped inside its own device lock with `VERR_VMM_RING0_ASSERTION`. For that specific error, the verifier retains the host log and tests a fresh disk copy with one processor. The release’s `IMAGE-INFO.txt` records the CPU count used for its full test.
-
-For a numbered archive, download its checksum file and all volumes to one directory. On Linux use `sha256sum -c SHA256SUMS-downloads.txt`. On FreeBSD and OpenBSD use `sha256 filename`, on macOS use `shasum -a 256 filename`, and in Windows PowerShell use `Get-FileHash .\filename -Algorithm SHA256`. Compare the 64 hexadecimal digits. The extracted `SHA256SUMS` contains the hash of the VDI. Check it **before the first boot**, which writes to the disk.
-
-To rebuild, use **Actions → Prepare desktop packages**, choose an edition, then use the edition release workflow with that preparation run’s ID. The temporary package checkpoint expires after two days. Leaving the run ID blank selects the newest available checkpoint for that edition on `main`. Package updates can change a later build. The published VM downloads live under **Releases**. Editing the README does not start a build.
-
-Further reading: [FreeBSD documentation](https://docs.freebsd.org/en/books/handbook/), [VirtualBox 7.2 User Guide](https://docs.oracle.com/en/virtualization/virtualbox/7.2/user/).
+The maintainer can trace the same steps in reverse from a release to its inputs. **Prepare desktop packages** keeps a powered-off checkpoint for two days. The release workflow accepts a preparation run ID or finds the newest available checkpoint for the selected edition on `main`. After the VirtualBox test it checks the original VDI hash again, creates volumes of at most 1,800 MiB, tests the archive, and hashes the VDI streamed out of it. Finally it compares every uploaded asset’s size and SHA-256 with the local file before making the release public. The report establishes what happened to one particular disk. Its checksum lets a reader establish that the very same disk arrived. [Preparation workflow](.github/workflows/prepare.yml) · [Packaging](editions/package.sh) · [Publication](editions/publish.sh)
 
 ## License
 
