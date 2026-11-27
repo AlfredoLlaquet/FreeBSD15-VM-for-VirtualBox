@@ -5,6 +5,19 @@ cd /tmp/mvm-edition
 edition=$1
 sysrc dbus_enable=YES sshd_enable=YES nuageinit_enable=NO firstboot_pkg_upgrade_enable=NO
 sysrc vboxguest_enable=NO vboxservice_enable=NO
+# Keep the optional additions installed without launching their client for a
+# hardware profile that deliberately has no guest kernel service.
+install -d /home/desktop/.config/autostart
+cat > /home/desktop/.config/autostart/vboxclient.desktop <<'DESKTOP'
+[Desktop Entry]
+Type=Application
+Name=VirtualBox Guest Additions Client
+Hidden=true
+DESKTOP
+# xdm's sample background script opens a root console on every login.
+# Preserve the vendor backdrop and give the new desktop the whole screen.
+setup=/usr/local/etc/X11/xdm/Xsetup_0
+if [ -f "$setup" ]; then sed -i '' '/^[^#].*\/xconsole[[:space:]]/s/^/# /' "$setup"; fi
 sysrc hostname="fbsd-$edition" ifconfig_em0=SYNCDHCP
 # The VBoxVideo Xorg driver can disable the only monitor as GNOME switches
 # from the greeter to its desktop. BIOS VESA keeps a visible framebuffer.
