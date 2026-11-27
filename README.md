@@ -8,14 +8,14 @@ Created and directed by **Alfredo Llaquet-Alsina**. Implemented by **ChatGPT**.
 
 ## Choose your desktop
 
-2 of the four editions are available. The remaining disks are being built and tested.
+3 of the four editions are available. The remaining disks are being built and tested.
 
 | Edition | What you get | Recommended RAM | Download |
 | --- | --- | ---: | --- |
 | Xfce | A familiar panel, applications menu, and Thunar file manager. | 3 GiB | [2 parts · 2.87 GB](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/releases/tag/freebsd-15.1-xfce-46047618346-1) |
 | GNOME | An Activities overview, searchable apps, and the Files browser. | 6 GiB | [2 parts · 3.15 GB](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/releases/tag/freebsd-15.1-gnome-46047618346-1) |
 | KDE Plasma | A customizable panel, Dolphin file manager, and Konsole terminal. | 6 GiB | [Build progress](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/actions) |
-| cwm | A charcoal desktop with keyboard shortcuts, a slim panel, and a live system monitor. | 3 GiB | [Build progress](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/actions) |
+| cwm | A charcoal desktop with keyboard shortcuts, a slim panel, and a live system monitor. | 3 GiB | [2 parts · 2.99 GB](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/releases/tag/freebsd-15.1-cwm-46050044052-1) |
 
 ## Set up VirtualBox
 
@@ -90,6 +90,15 @@ Press **Super+P**, type a program name, and press **Enter**. The bottom panel sh
 | Super+1 through Super+4 | Show a workspace |
 | Super+Shift+1 through Super+Shift+4 | Move the active window to a workspace |
 | Super+Shift+Q | Log out to the greeter |
+
+cwm `7.9`. The extracted VDI initially occupies **10.0 GB** on the host and can grow to **48 GiB**. [Release files and verification report.](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/releases/tag/freebsd-15.1-cwm-46050044052-1)
+
+<details>
+<summary>View the cwm desktop</summary>
+
+![FreeBSD with cwm running in VirtualBox](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/releases/download/freebsd-15.1-cwm-46050044052-1/desktop.png)
+
+</details>
 
 ### Shut down or troubleshoot
 

@@ -65,12 +65,12 @@ jobs:
         if: env.BACKEND == 'virtualbox'
         run: bash editions/vbox-host.sh
       - name: Check the VirtualBox display, graphical login, applications, network, and reboot
-        run: /usr/bin/python3 -u editions/check.py --system "$SYSTEM" --edition "$EDITION" --memory "$MEMORY" --disk "$DISK" --backend "$BACKEND" --evidence "$RUNNER_TEMP/evidence"
+        run: bash editions/verify-desktop.sh "$MEMORY" "$RUNNER_TEMP/evidence"
       - name: Boot a fresh copy of the larger desktops at 4 GiB
         id: lower_ram
         continue-on-error: true
         if: matrix.edition == 'gnome' || matrix.edition == 'plasma'
-        run: /usr/bin/python3 -u editions/check.py --system "$SYSTEM" --edition "$EDITION" --memory 4096 --disk "$DISK" --backend "$BACKEND" --evidence "$RUNNER_TEMP/lower-memory" --smoke
+        run: bash editions/verify-desktop.sh 4096 "$RUNNER_TEMP/lower-memory" --smoke
       - name: Record the result when 4 GiB is insufficient
         if: steps.lower_ram.outcome == 'failure'
         run: |
@@ -97,6 +97,7 @@ jobs:
           path: |
             ${{ runner.temp }}/evidence/
             ${{ runner.temp }}/lower-memory/
+            ${{ runner.temp }}/host-retries/
             ${{ runner.temp }}/provision-log/*.log
             ${{ runner.temp }}/bundle/provision-log/*.log
           retention-days: 3
