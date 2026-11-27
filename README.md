@@ -8,12 +8,12 @@ Created and directed by **Alfredo Llaquet-Alsina**. Implemented by **ChatGPT**.
 
 ## Choose your desktop
 
-1 of the four editions is available. The remaining disks are being built and tested.
+2 of the four editions are available. The remaining disks are being built and tested.
 
 | Edition | What you get | Recommended RAM | Download |
 | --- | --- | ---: | --- |
 | Xfce | A familiar panel, applications menu, and Thunar file manager. | 3 GiB | [2 parts · 2.87 GB](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/releases/tag/freebsd-15.1-xfce-46047618346-1) |
-| GNOME | An Activities overview, searchable apps, and the Files browser. | 6 GiB | [Build progress](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/actions) |
+| GNOME | An Activities overview, searchable apps, and the Files browser. | 6 GiB | [2 parts · 3.15 GB](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/releases/tag/freebsd-15.1-gnome-46047618346-1) |
 | KDE Plasma | A customizable panel, Dolphin file manager, and Konsole terminal. | 6 GiB | [Build progress](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/actions) |
 | cwm | A charcoal desktop with keyboard shortcuts, a slim panel, and a live system monitor. | 3 GiB | [Build progress](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/actions) |
 
@@ -21,7 +21,7 @@ Created and directed by **Alfredo Llaquet-Alsina**. Implemented by **ChatGPT**.
 
 You need VirtualBox on a 64-bit Intel or AMD computer. These are x86-64 guests. VirtualBox on an Apple silicon Mac or an ARM-based Windows computer requires a different guest architecture. **Host** means your normal computer. **Guest** means the FreeBSD desktop inside the VM window.
 
-1. **Download one edition.** On its release page, expand **Assets**. For a ZIP, extract it normally. For a numbered 7-Zip archive, download every file ending in `.7z.001`, `.002`, and so on into one folder. Open the first part with 7-Zip or an archive manager that supports split 7z files, and extract once. GitHub’s **Source code** links contain the build scripts. The extracted **`.vdi`** is the installed disk. Keep it in a permanent folder.
+1. **Download one edition.** On its release page, expand **Assets**. Download every file ending in `.7z.001`, `.002`, and so on into one folder. Open the first part with 7-Zip or an archive manager that supports split 7z files, and extract once. GitHub’s **Source code** links contain the build scripts. The extracted **`.vdi`** is the installed disk. Keep it in a permanent folder.
 2. **Create the machine.** In VirtualBox Manager, click **New**, give the VM a name such as **FreeBSD Plasma**, and select **BSD → FreeBSD (64-bit)**. Leave **ISO Image** empty. Set **2 processors** and the memory shown above. In VirtualBox, 3 GiB is **3072 MB** and 6 GiB is **6144 MB**. Leave **EFI/UEFI** unchecked. Choose **Use an existing virtual hard disk file** if offered. Otherwise, finish the wizard and attach the disk in the next step.
 3. **Attach the disk.** With the machine powered off, open **Settings → Storage**. Switch to **Expert** view if necessary. Find **Controller: AHCI** or add an **AHCI (SATA)** controller. If the wizard placed the extracted VDI under **Controller: IDE**, drag its entry onto **Controller: AHCI**. To attach it manually, select the AHCI controller, click **Add Hard Disk**, then **Add** to locate the VDI and **Choose**. Remove the attachment of any blank disk the wizard created. The downloaded VDI should be the only hard disk, on **AHCI port 0**. The empty IDE optical drive can stay where it is.
 4. **Set the remaining hardware.** Use the settings in the table below. Click **OK**, select the VM, and click **Start**.
@@ -61,6 +61,15 @@ Xfce Session `4.20.4`. The extracted VDI initially occupies **10.1 GB** on the h
 ### GNOME
 
 Press **Super** (the Windows or Command key sent to the guest) for the Activities overview. Start typing an application name to find it. **Files** opens your home folder. The system menu at the top right contains the power controls.
+
+GNOME Shell `47.10`. The extracted VDI initially occupies **10.9 GB** on the host and can grow to **48 GiB**. [Release files and verification report.](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/releases/tag/freebsd-15.1-gnome-46047618346-1)
+
+<details>
+<summary>View the GNOME desktop</summary>
+
+![FreeBSD with GNOME running in VirtualBox](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/releases/download/freebsd-15.1-gnome-46047618346-1/desktop.png)
+
+</details>
 
 ### KDE Plasma
 
@@ -114,7 +123,7 @@ The upstream [FreeBSD VM image directory](https://download.freebsd.org/releases/
 
 FreeBSD uses DHCP on the emulated `em0` adapter. The public desktop account belongs to `wheel`. Incoming root SSH login is disabled, and the standard NAT profile forwards no ports. Provisioning removes SSH host keys, DHCP leases, and generated machine identifiers before export.
 
-The guest uses the Xorg VESA driver and VirtualBox’s BIOS framebuffer. The USB Tablet provides absolute pointing. FreeBSD’s `virtualbox-ose-additions-72` package is installed, with its optional guest driver and service disabled in this hardware profile. The default configuration supports file transfers over the network. Use `pkg repos` or `pkg -vv` to inspect configured repositories, and use `pkg update` and `pkg upgrade` as root for package updates. Inspect `freebsd-version -kru` after base-system updates and reboot when the kernel changes.
+The guest uses the Xorg VESA driver and VirtualBox’s BIOS framebuffer. The USB Tablet provides absolute pointing. FreeBSD’s `virtualbox-ose-additions-72` package is installed, with its optional guest driver and service disabled in this hardware profile. The default configuration supports file transfers over the network. Use `pkg -vv` to inspect configured repositories, and use `pkg update` and `pkg upgrade` as root for package updates. Inspect `freebsd-version -kru` after base-system updates and reboot when the kernel changes.
 
 ### The cwm environment
 
