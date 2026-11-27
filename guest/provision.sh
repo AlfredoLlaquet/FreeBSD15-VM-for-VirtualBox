@@ -4,8 +4,26 @@ export PATH=/bin:/sbin:/usr/bin:/usr/sbin:/usr/local/bin:/usr/local/sbin
 cd /tmp/mvm-edition
 edition=$1
 sysrc dbus_enable=YES sshd_enable=YES nuageinit_enable=NO firstboot_pkg_upgrade_enable=NO
-sysrc vboxguest_enable=YES vboxservice_enable=YES
+sysrc vboxguest_enable=NO vboxservice_enable=NO
 sysrc hostname="fbsd-$edition" ifconfig_em0=SYNCDHCP
+# The VBoxVideo Xorg driver can disable the only monitor as GNOME switches
+# from the greeter to its desktop. BIOS VESA keeps a visible framebuffer.
+install -d /usr/local/etc/X11/xorg.conf.d
+cat > /usr/local/etc/X11/xorg.conf.d/20-mvm-bios-video.conf <<'XORG'
+Section "Device"
+    Identifier "VirtualBox BIOS video"
+    Driver "vesa"
+EndSection
+Section "Screen"
+    Identifier "Desktop screen"
+    Device "VirtualBox BIOS video"
+    DefaultDepth 24
+    SubSection "Display"
+        Depth 24
+        Modes "1024x768" "800x600"
+    EndSubSection
+EndSection
+XORG
 if ! grep -qs '^[^#]*[[:space:]]/proc[[:space:]]\+procfs' /etc/fstab; then
     printf 'proc\t/proc\tprocfs\trw\t0\t0\n' >> /etc/fstab
 fi

@@ -15,6 +15,12 @@ class Keyboard:
     def __init__(self, name):
         self.name = name
 
+    def check_running(self):
+        info = vbox("showvminfo", self.name, "--machinereadable").stdout
+        for state in ('stuck', 'aborted', 'poweroff', 'guru_meditation'):
+            if f'VMState="{state}"' in info:
+                raise RuntimeError(f"VirtualBox stopped the VM in state {state}. See VBox.log.")
+
     def key(self, *names):
         codes = {"ret": "1c", "esc": "01", "backspace": "0e", "tab": "0f", "spc": "39", "shift": "2a",
                  "alt": "38", "meta_l": "e0 5b", "f1": "3b", "f2": "3c", "p": "19", "l": "26",

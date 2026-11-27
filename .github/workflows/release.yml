@@ -66,7 +66,7 @@ jobs:
       - name: Install Oracle VirtualBox 7.2.22
         if: env.BACKEND == 'virtualbox'
         run: bash editions/vbox-host.sh
-      - name: Check graphical login, applications, networking, and a second boot
+      - name: Check the VirtualBox display, graphical login, applications, network, and reboot
         run: /usr/bin/python3 -u editions/check.py --system "$SYSTEM" --edition "$EDITION" --memory "$MEMORY" --disk "$DISK" --backend "$BACKEND" --evidence "$RUNNER_TEMP/evidence"
       - name: Check the larger desktops at 4 GiB
         if: matrix.edition == 'gnome' || matrix.edition == 'plasma'

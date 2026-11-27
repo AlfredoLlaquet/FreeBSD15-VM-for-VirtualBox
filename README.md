@@ -105,7 +105,7 @@ The upstream [FreeBSD VM image directory](https://download.freebsd.org/releases/
 
 FreeBSD uses DHCP on the emulated `em0` adapter. The public desktop account belongs to `wheel`. Incoming root SSH login is disabled, and the standard NAT profile forwards no ports. Provisioning removes SSH host keys, DHCP leases, and generated machine identifiers before export.
 
-The image includes FreeBSD’s `virtualbox-ose-additions-72` package and enables its guest driver and service. VirtualBox host settings and session support determine which clipboard, display, and shared-folder features are available. The USB Tablet provides absolute pointing independently. Use `pkg repos` or `pkg -vv` to inspect configured repositories, and use `pkg update` and `pkg upgrade` as root for package updates. Inspect `freebsd-version -kru` after base-system updates and reboot when the kernel changes.
+The guest uses the Xorg VESA driver and VirtualBox’s BIOS framebuffer. The USB Tablet provides absolute pointing. FreeBSD’s `virtualbox-ose-additions-72` package is installed, with its optional guest driver and service disabled in this hardware profile. The default configuration supports file transfers over the network. Use `pkg repos` or `pkg -vv` to inspect configured repositories, and use `pkg update` and `pkg upgrade` as root for package updates. Inspect `freebsd-version -kru` after base-system updates and reboot when the kernel changes.
 
 ### The cwm environment
 

@@ -50,6 +50,8 @@ def verify(args, guest, keyboard, evidence):
         print(message, flush=True)
 
     def user(command):
+        if args.backend == "virtualbox":
+            keyboard.check_running()
         return guest.run(PATH + command, timeout=35)
 
     def must(command):
