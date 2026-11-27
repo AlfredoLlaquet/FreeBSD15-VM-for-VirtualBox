@@ -12,17 +12,17 @@ The first four disks are being built and tested. Release downloads will be linke
 
 | Edition | What you get | Starting memory | Download |
 | --- | --- | ---: | --- |
-| Xfce | A familiar panel, applications menu, and Thunar file manager. | 3 GB | [Build progress](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/actions) |
-| GNOME | An Activities overview, searchable apps, and the Files browser. | 6 GB | [Build progress](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/actions) |
-| KDE Plasma | A customizable panel, Dolphin file manager, and Konsole terminal. | 6 GB | [Build progress](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/actions) |
-| cwm | A charcoal desktop with keyboard shortcuts, a slim panel, and a live system monitor. | 3 GB | [Build progress](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/actions) |
+| Xfce | A familiar panel, applications menu, and Thunar file manager. | 3 GiB | [Build progress](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/actions) |
+| GNOME | An Activities overview, searchable apps, and the Files browser. | 6 GiB | [Build progress](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/actions) |
+| KDE Plasma | A customizable panel, Dolphin file manager, and Konsole terminal. | 6 GiB | [Build progress](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/actions) |
+| cwm | A charcoal desktop with keyboard shortcuts, a slim panel, and a live system monitor. | 3 GiB | [Build progress](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/actions) |
 
 ## Set up VirtualBox
 
 You need VirtualBox on a 64-bit Intel or AMD computer. These are x86-64 guests. VirtualBox on an Apple silicon Mac or an ARM-based Windows computer requires a different guest architecture. **Host** means your normal computer. **Guest** means the FreeBSD desktop inside the VM window.
 
 1. **Download one edition.** On its release page, expand **Assets**. For a ZIP, extract it normally. For a numbered 7-Zip archive, download every file ending in `.7z.001`, `.002`, and so on into one folder. Open the first part with 7-Zip or an archive manager that supports split 7z files, and extract once. GitHub’s **Source code** links contain the build scripts. The extracted **`.vdi`** is the installed disk. Keep it in a permanent folder.
-2. **Create the machine.** In VirtualBox Manager, click **New**, give the VM a name such as **FreeBSD Plasma**, and select **BSD → FreeBSD (64-bit)**. Leave **ISO Image** empty. Set **2 processors** and the memory shown above. Leave **EFI/UEFI** unchecked. Choose **Use an existing virtual hard disk file** if offered. Otherwise, finish the wizard and attach the disk in the next step.
+2. **Create the machine.** In VirtualBox Manager, click **New**, give the VM a name such as **FreeBSD Plasma**, and select **BSD → FreeBSD (64-bit)**. Leave **ISO Image** empty. Set **2 processors** and the memory shown above. In VirtualBox, 3 GiB is **3072 MB** and 6 GiB is **6144 MB**. Leave **EFI/UEFI** unchecked. Choose **Use an existing virtual hard disk file** if offered. Otherwise, finish the wizard and attach the disk in the next step.
 3. **Attach the disk.** With the machine powered off, open **Settings → Storage**. Switch to **Expert** view if necessary. Find **Controller: AHCI** or add an **AHCI (SATA)** controller. If the wizard placed the extracted VDI under **Controller: IDE**, drag its entry onto **Controller: AHCI**. To attach it manually, select the AHCI controller, click **Add Hard Disk**, then **Add** to locate the VDI and **Choose**. Remove the attachment of any blank disk the wizard created. The downloaded VDI should be the only hard disk, on **AHCI port 0**. The empty IDE optical drive can stay where it is.
 4. **Set the remaining hardware.** Use the settings in the table below. Click **OK**, select the VM, and click **Start**.
 5. **Sign in as `desktop`.** Enter the password from the next section and press **Enter**. Password fields can stay blank while you type. The initial keyboard layout is US English.
@@ -59,7 +59,7 @@ Use the application launcher on the panel or press **Alt+Space** to search. **Do
 
 ### cwm
 
-Press **Super+P**, type a program name, and press **Enter**. The bottom panel shows open windows, the notification area, and the clock. Conky displays CPU, memory, and disk usage. The active window has a thin muted-gold border. **Super+F1** opens the shortcut guide inside the VM.
+Press **Super+P**, type a program name, and press **Enter**. The bottom panel shows open windows, the notification area, and the clock. Conky displays CPU, memory, and disk usage. The active window has a thin muted-gold border. **Super+F1** opens the shortcut guide inside the VM. To unlock, press **Space**, type the desktop password, and press **Enter**.
 
 | Shortcut | Action |
 | --- | --- |
@@ -99,7 +99,7 @@ The image starts from the official FreeBSD 15.1-RELEASE/amd64 **BASIC-CLOUDINIT 
 | Plasma | xdm starts Plasma 6.8 on Wayland. KWin uses a full-screen X11 output and software rendering to present that session on the virtual graphics adapter. |
 | cwm | FreeBSD’s cwm port and native xdm greeter. The package `xlockmore` supplies the `xlock` command. |
 
-Desktop packages come from the signed **latest** FreeBSD 15 amd64 ports repository. Different BSDs package different desktop versions. The selected FreeBSD catalog offers GNOME Shell 47 and Plasma 6.8. Each release records its exact package versions.
+The upstream [FreeBSD VM image directory](https://download.freebsd.org/releases/VM-IMAGES/15.1-RELEASE/amd64/Latest/) includes the compressed UFS disk and its checksum manifest. Desktop packages come from the signed **latest** FreeBSD 15 amd64 ports repository. Different BSDs package different desktop versions. The selected FreeBSD catalog offers GNOME Shell 47 and Plasma 6.8. Each release records its exact package versions.
 
 ### Network, maintenance, and integration
 
