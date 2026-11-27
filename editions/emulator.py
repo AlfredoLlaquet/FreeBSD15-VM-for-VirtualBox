@@ -6,7 +6,7 @@ from remote import Monitor, connect_monitor
 
 
 @contextlib.contextmanager
-def machine(disk, disk_format, memory, work, port, evidence, *, disposable=True):
+def machine(disk, disk_format, memory, work, port, evidence, *, disposable=True, seed=None):
     if disposable:
         overlay = work / "proof.qcow2"
         subprocess.run(["qemu-img", "create", "-q", "-f", "qcow2", "-F", disk_format, "-b",
@@ -20,6 +20,9 @@ def machine(disk, disk_format, memory, work, port, evidence, *, disposable=True)
                "-nic", f"user,model=e1000,hostfwd=tcp:127.0.0.1:{port}-:22",
                "-qmp", f"unix:{monitor_path},server=on,wait=off",
                "-serial", f"file:{evidence / 'console.log'}", "-monitor", "none"]
+    if seed is not None:
+        command += ["-drive", f"if=none,id=cidata,file={seed},format=raw,media=cdrom,readonly=on",
+                    "-device", "ide-cd,drive=cidata,bus=ide.1"]
     with (evidence / "qemu.log").open("w") as log:
         process = subprocess.Popen(command, stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT)
         try:

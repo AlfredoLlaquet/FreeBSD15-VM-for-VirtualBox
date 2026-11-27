@@ -13,8 +13,43 @@ import threading
 import time
 
 from emulator import machine
-from remote import Guest, available_port, checked, wait_for
+from remote import Guest, available_port, checked
 
+
+def finish_first_boot(work):
+    # Checkpoints produced while the first-boot script powered off may still
+    # contain FreeBSD's sentinel and cached user_data. Supply a harmless final
+    # NoCloud seed for those disks. A completed first boot ignores this CD.
+    seed = work / "finish-firstboot"
+    seed.mkdir()
+    (seed / "meta-data").write_text("instance-id: mvm-finish-firstboot\n")
+    (seed / "user-data").write_text(
+        "#!/bin/sh\nset -eu\n"
+        "sysrc nuageinit_enable=NO firstboot_pkg_upgrade_enable=NO sshd_enable=YES\n"
+        "rm -f /firstboot /firstboot-reboot /var/cache/nuageinit/runcmds /var/cache/nuageinit/user_data\n"
+        "service sshd onestatus >/dev/null 2>&1 || service sshd onestart\n")
+    iso = work / "finish-firstboot.iso"
+    subprocess.run(["genisoimage", "-quiet", "-V", "cidata", "-J", "-r", "-o", str(iso), str(seed)], check=True)
+    return iso
+
+
+def wait_for_login(guest, process, console):
+    deadline = time.monotonic() + 550
+    report_after = 0
+    while time.monotonic() < deadline:
+        if process.poll() is not None:
+            raise RuntimeError("Checkpoint powered off before login: " + console.read_text(errors="replace")[-4000:])
+        if time.monotonic() >= report_after and console.exists():
+            print(console.read_text(errors="replace")[-2000:], flush=True)
+            report_after = time.monotonic() + 45
+        try:
+            answer = guest.run("id -un", timeout=12)
+            if answer.returncode == 0 and answer.stdout.strip() == "desktop":
+                return
+        except subprocess.TimeoutExpired:
+            pass
+        time.sleep(3)
+    raise RuntimeError("Checkpoint login timed out: " + console.read_text(errors="replace")[-4000:])
 
 def main():
     edition = sys.argv[1]
@@ -47,8 +82,9 @@ def main():
                 overlay = work / "configured.qcow2"
                 subprocess.run(["qemu-img", "create", "-q", "-f", "qcow2", "-F", "qcow2", "-b",
                                 str(disk), str(overlay)], check=True)
-                with machine(overlay, "qcow2", 6144, host, port, evidence, disposable=False) as (_, vm):
-                    wait_for("Boot FreeBSD package checkpoint", lambda: guest.run("id -un"), time.monotonic()+900)
+                seed = finish_first_boot(work)
+                with machine(overlay, "qcow2", 6144, host, port, evidence, disposable=False, seed=seed) as (_, vm):
+                    wait_for_login(guest, vm, evidence / "console.log")
                     url = f"http://10.0.2.2:{server.server_port}/{bundle}"
                     command = ("set -e; mkdir -p /tmp/mvm-edition; cd /tmp/mvm-edition; "
                                f"fetch -qo bundle.tgz {shlex.quote(url)}; tar -xzf bundle.tgz; "

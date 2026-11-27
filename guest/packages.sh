@@ -45,3 +45,7 @@ pkg clean -ay
 pkg query '%n-%v' | sort > /var/db/mvm-packages
 freebsd-version -kru
 df -h /
+# This checkpoint deliberately powers off from the first-boot callback. Finish
+# FreeBSD's first-boot housekeeping before rc's normal final hook can be cut short.
+sysrc nuageinit_enable=NO firstboot_pkg_upgrade_enable=NO
+rm -f /firstboot /firstboot-reboot /var/cache/nuageinit/runcmds /var/cache/nuageinit/user_data

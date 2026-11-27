@@ -77,6 +77,12 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: bash editions/publish.sh
+      - name: Show the last FreeBSD boot messages on failure
+        if: failure()
+        run: |
+          for log in "$RUNNER_TEMP"/bundle/provision-log/console.log "$RUNNER_TEMP"/evidence/console.log; do
+            if [[ -f $log ]]; then tail -70 "$log"; fi
+          done
       - name: Keep diagnostics
         if: always()
         uses: actions/upload-artifact@v7
