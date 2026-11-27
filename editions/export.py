@@ -67,7 +67,7 @@ def main():
         web.mkdir()
         bundle = secrets.token_hex(20) + ".tgz"
         with tarfile.open(web / bundle, "w:gz") as archive:
-            for name in ["gdm.sh", "greeter.sh", "provision.sh", "plasma-session.sh", "plasma-kwin.sh", "cwm"]:
+            for name in ["gdm.sh", "greeter.sh", "provision.sh", "plasma-session.sh", "cwm"]:
                 archive.add(sources / name, arcname=name)
         handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=web)
         with http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler) as server:

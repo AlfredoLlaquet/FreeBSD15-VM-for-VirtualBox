@@ -96,10 +96,10 @@ The image starts from the official FreeBSD 15.1-RELEASE/amd64 **BASIC-CLOUDINIT 
 | --- | --- |
 | Xfce | xdm starts Xfce inside its own D-Bus session. |
 | GNOME | GDM starts the packaged GNOME Xorg session with system D-Bus and procfs. |
-| Plasma | xdm starts Plasma 6.8 on Wayland. KWin uses a full-screen X11 output and software rendering to present that session on the virtual graphics adapter. |
+| Plasma | xdm starts the packaged Plasma X11 session under ConsoleKit and D-Bus. KWin uses the BIOS framebuffer with compositing disabled. |
 | cwm | FreeBSD’s cwm port and native xdm greeter. The package `xlockmore` supplies the `xlock` command. |
 
-The upstream [FreeBSD VM image directory](https://download.freebsd.org/releases/VM-IMAGES/15.1-RELEASE/amd64/Latest/) includes the compressed UFS disk and its checksum manifest. Desktop packages come from the signed **latest** FreeBSD 15 amd64 ports repository. Different BSDs package different desktop versions. The selected FreeBSD catalog offers GNOME Shell 47 and Plasma 6.8. Each release records its exact package versions.
+The upstream [FreeBSD VM image directory](https://download.freebsd.org/releases/VM-IMAGES/15.1-RELEASE/amd64/Latest/) includes the compressed UFS disk and its checksum manifest. Xfce, GNOME and cwm use the signed **latest** FreeBSD 15 amd64 ports repository. Plasma uses the signed **quarterly** repository throughout the guest. Its Plasma 6.7.5 and KWin X11 are the newest matching X11 packages in the two catalogs used for these builds. Plasma 6.8.3 requires Wayland, and its nested X11 backend requires DRI3 1.2, which the virtual BIOS display does not provide. Each release records its exact package versions.
 
 ### Network, maintenance, and integration
 

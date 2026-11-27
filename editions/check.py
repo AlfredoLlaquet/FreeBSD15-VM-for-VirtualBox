@@ -110,7 +110,7 @@ def verify(args, guest, keyboard, evidence):
     snap("before-login")
     names = PROCESSES[args.edition].copy()
     if args.edition == "plasma":
-        names.append("kwin_x11" if args.system == "OpenBSD" else "kwin_wayland")
+        names.append("kwin_x11")
     must(f'! pgrep -x -u "$(id -u)" {names[0]} >/dev/null')
     # GDM appears as soon as its process starts. Wait for the interactive greeter.
     if args.edition == "gnome":
@@ -126,7 +126,9 @@ def verify(args, guest, keyboard, evidence):
     try:
         save("Graphical login started " + until("Checking the logged-in desktop", lambda: user(processes(names)), 300))
     except RuntimeError:
-        print(must('tail -60 "$HOME/.xsession-errors" 2>/dev/null || true'), flush=True)
+        session_log = must('cat "$HOME/.xsession-errors" 2>/dev/null || true')
+        (evidence / "session-errors.txt").write_text(session_log)
+        print(session_log[:4500] + session_log[-1500:], flush=True)
         raise
     time.sleep(4)
     snap("desktop")

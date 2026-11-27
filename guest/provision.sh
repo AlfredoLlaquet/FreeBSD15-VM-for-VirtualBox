@@ -45,8 +45,10 @@ InitialSetupEnable=false
     ;;
   plasma)
     sysrc xdm_enable=YES
-    install -d /usr/local/share/mvm/plasma-bin
-    install -m 755 plasma-kwin.sh /usr/local/share/mvm/plasma-bin/kwin_wayland_wrapper
+    test -x /usr/local/bin/startplasma-x11
+    test -x /usr/local/bin/kwin_x11
+    install -d /home/desktop/.config
+    printf '[Compositing]\nEnabled=false\n' > /home/desktop/.config/kwinrc
     install -m 755 plasma-session.sh /home/desktop/.xsession
     ;;
   cwm)

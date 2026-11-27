@@ -3,10 +3,11 @@
 set -eu
 export PATH=/sbin:/bin:/usr/sbin:/usr/bin:/usr/local/sbin:/usr/local/bin
 export ASSUME_ALWAYS_YES=yes BATCH=yes
+channel=latest
 case "$1" in
   xfce) set -- xfce thunar xfce4-terminal firefox ;;
   gnome) set -- gnome-lite nautilus gnome-control-center firefox ;;
-  plasma) set -- plasma6-plasma dolphin konsole firefox xrandr xdotool ;;
+  plasma) channel=quarterly; set -- plasma6-plasma plasma6-kwin-x11 dolphin konsole firefox consolekit2 ;;
   cwm) set -- cwm dmenu tint2 pcmanfm-qt mc picom conky feh dunst xlockmore scrot parcellite \
     tmux lxappearance vim geany firefox zathura zathura-pdf-poppler mpv fastfetch jetbrains-mono \
     qt6ct adwaita-qt6 gnome-themes-extra adwaita-icon-theme ;;
@@ -23,9 +24,9 @@ printf '%s\n' OpenSesame | pw usermod desktop -h 0
 printf '%s\n' CheckOut_TheCrumbs.org | pw usermod root -h 0 -s /bin/sh
 if pw usershow freebsd >/dev/null 2>&1; then pw userdel freebsd -r; fi
 mkdir -p /usr/local/etc/pkg/repos
-cat > /usr/local/etc/pkg/repos/FreeBSD-ports.conf <<'REPO'
+cat > /usr/local/etc/pkg/repos/FreeBSD-ports.conf <<REPO
 FreeBSD-ports: {
-  url: "pkg+https://pkg.FreeBSD.org/${ABI}/latest",
+  url: "pkg+https://pkg.FreeBSD.org/\${ABI}/$channel",
   mirror_type: "srv",
   signature_type: "fingerprints",
   fingerprints: "/usr/share/keys/pkg",
@@ -34,6 +35,9 @@ FreeBSD-ports: {
 REPO
 pkg bootstrap -yf
 pkg update -f -r FreeBSD-ports
+if [ "$MVM_EDITION" = plasma ] && ! pkg rquery -r FreeBSD-ports '%n' plasma6-kwin-x11 | grep -qx plasma6-kwin-x11; then
+    set -- plasma6lts-plasma plasma6lts-kwin-x11 dolphin konsole firefox consolekit2
+fi
 for attempt in 1 2 3; do
     if pkg install -y -r FreeBSD-ports "$@" xorg dbus xdm xterm mesa-dri virtualbox-ose-additions-72; then
         break
