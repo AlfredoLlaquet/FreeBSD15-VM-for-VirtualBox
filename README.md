@@ -8,11 +8,11 @@ Created and directed by **Alfredo Llaquet-Alsina**. Implemented by **ChatGPT**.
 
 ## Choose your desktop
 
-The first four disks are being built and tested. Release downloads will be linked here as each edition passes its checks.
+1 of the four editions is available. The remaining disks are being built and tested.
 
-| Edition | What you get | Starting memory | Download |
+| Edition | What you get | Recommended RAM | Download |
 | --- | --- | ---: | --- |
-| Xfce | A familiar panel, applications menu, and Thunar file manager. | 3 GiB | [Build progress](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/actions) |
+| Xfce | A familiar panel, applications menu, and Thunar file manager. | 3 GiB | [2 parts · 2.87 GB](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/releases/tag/freebsd-15.1-xfce-46047618346-1) |
 | GNOME | An Activities overview, searchable apps, and the Files browser. | 6 GiB | [Build progress](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/actions) |
 | KDE Plasma | A customizable panel, Dolphin file manager, and Konsole terminal. | 6 GiB | [Build progress](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/actions) |
 | cwm | A charcoal desktop with keyboard shortcuts, a slim panel, and a live system monitor. | 3 GiB | [Build progress](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/actions) |
@@ -48,6 +48,15 @@ In a terminal, run `passwd` to change the desktop password. Then run `su -`, ent
 ### Xfce
 
 Open the applications menu on the panel. Thunar manages files. **Alt+F2** opens the launcher, where you can type `xterm`. Use the logout menu to shut down.
+
+Xfce Session `4.20.4`. The extracted VDI initially occupies **10.1 GB** on the host and can grow to **48 GiB**. [Release files and verification report.](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/releases/tag/freebsd-15.1-xfce-46047618346-1)
+
+<details>
+<summary>View the Xfce desktop</summary>
+
+![FreeBSD with Xfce running in VirtualBox](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/releases/download/freebsd-15.1-xfce-46047618346-1/desktop.png)
+
+</details>
 
 ### GNOME
 

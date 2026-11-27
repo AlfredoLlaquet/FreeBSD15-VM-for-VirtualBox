@@ -48,6 +48,7 @@ InitialSetupEnable=false
     test -x /usr/local/bin/startplasma-x11
     test -x /usr/local/bin/kwin_x11
     install -d /home/desktop/.config
+    printf '[KSplash]\nEngine=none\nTheme=None\n' > /home/desktop/.config/ksplashrc
     printf '[Compositing]\nEnabled=false\n' > /home/desktop/.config/kwinrc
     install -m 755 plasma-session.sh /home/desktop/.xsession
     ;;
