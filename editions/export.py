@@ -1,0 +1,72 @@
+#!/usr/bin/env python3
+"""Configure a FreeBSD package checkpoint and export a sector-checked standalone VDI."""
+import functools
+import http.server
+from pathlib import Path
+import secrets
+import shlex
+import subprocess
+import sys
+import tarfile
+import tempfile
+import threading
+import time
+
+from emulator import machine
+from remote import Guest, available_port, checked, wait_for
+
+
+def main():
+    edition = sys.argv[1]
+    if edition not in ("xfce", "gnome", "plasma", "cwm"):
+        raise ValueError(edition)
+    disk = Path(sys.argv[2]).resolve(strict=True)
+    out = Path(sys.argv[3]).resolve()
+    if out.exists():
+        raise FileExistsError(out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    sources = Path(__file__).resolve().parents[1] / "guest"
+    with tempfile.TemporaryDirectory(dir=out.parent) as directory, tempfile.TemporaryDirectory() as sockets:
+        work = Path(directory)
+        web = work / "web"
+        web.mkdir()
+        bundle = secrets.token_hex(20) + ".tgz"
+        with tarfile.open(web / bundle, "w:gz") as archive:
+            for name in ["gdm.sh", "greeter.sh", "provision.sh", "plasma-session.sh", "plasma-kwin.sh", "cwm"]:
+                archive.add(sources / name, arcname=name)
+        handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=web)
+        with http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler) as server:
+            worker = threading.Thread(target=server.serve_forever, daemon=True)
+            worker.start()
+            try:
+                host = Path(sockets)
+                evidence = out.parent / "provision-log"
+                evidence.mkdir(exist_ok=True)
+                port = available_port()
+                guest = Guest(host, port, "OpenSesame", "CheckOut_TheCrumbs.org")
+                overlay = work / "configured.qcow2"
+                subprocess.run(["qemu-img", "create", "-q", "-f", "qcow2", "-F", "qcow2", "-b",
+                                str(disk), str(overlay)], check=True)
+                with machine(overlay, "qcow2", 6144, host, port, evidence, disposable=False) as (_, vm):
+                    wait_for("Boot FreeBSD package checkpoint", lambda: guest.run("id -un"), time.monotonic()+900)
+                    url = f"http://10.0.2.2:{server.server_port}/{bundle}"
+                    command = ("set -e; mkdir -p /tmp/mvm-edition; cd /tmp/mvm-edition; "
+                               f"fetch -qo bundle.tgz {shlex.quote(url)}; tar -xzf bundle.tgz; "
+                               f"/bin/sh provision.sh {edition}; cd /; rm -r /tmp/mvm-edition; sync")
+                    print(checked(guest.root(command, 900), "Configure the selected desktop"), flush=True)
+                    guest.root("shutdown -p now", 120)
+                    vm.wait(timeout=300)
+                    if vm.returncode:
+                        raise RuntimeError(f"QEMU exited with status {vm.returncode}")
+            finally:
+                server.shutdown()
+                worker.join()
+        subprocess.run(["qemu-img", "check", "-q", str(overlay)], check=True)
+        exported = work / "standalone.vdi"
+        subprocess.run(["qemu-img", "convert", "-p", "-O", "vdi", str(overlay), str(exported)], check=True)
+        subprocess.run(["qemu-img", "compare", str(overlay), str(exported)], check=True)
+        exported.rename(out)
+
+
+if __name__ == "__main__":
+    main()

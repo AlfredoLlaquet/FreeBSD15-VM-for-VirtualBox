@@ -1,0 +1,8 @@
+The project’s original scripts, workflows, desktop configuration, and guides
+are released under the Unlicense. The installed operating system, drivers,
+fonts, desktop environments, and other applications retain their individual
+licenses and copyright notices. Their installed notices are preserved.
+
+This is an independent project directed by Alfredo Llaquet-Alsina. It is not
+an official FreeBSD, GNOME, KDE, Xfce, or Oracle VirtualBox release.
+FreeBSD licensing: https://www.freebsd.org/copyright/
