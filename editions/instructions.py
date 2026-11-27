@@ -1,7 +1,9 @@
 """Write a self-contained, printable guide for exactly one downloaded disk."""
 import sys
 
-system, edition, memory, disk = sys.argv[1:]
+system, edition, memory, disk = sys.argv[1:5]
+cpus = int(sys.argv[5]) if len(sys.argv) > 5 else 2
+processors = "one processor" if cpus == 1 else "two processors"
 desktop = {"xfce": "Xfce", "gnome": "GNOME", "plasma": "KDE Plasma", "cwm": "cwm"}[edition]
 print(f"""{system} with {desktop} for VirtualBox 7.2.22
 
@@ -10,8 +12,8 @@ Created and directed by Alfredo Llaquet-Alsina. Implemented by ChatGPT.
 1. Download all {disk}.7z volumes into one folder. Open the .001 file with
    7-Zip and extract once. Keep {disk}.vdi in a permanent location.
 2. On an Intel/AMD x86-64 host, select New in VirtualBox, then BSD and
-   {system} (64-bit). Leave ISO Image empty. Use {memory} MB of memory and two
-   processors. Leave EFI off. Select the extracted disk if the wizard offers
+   {system} (64-bit). Leave ISO Image empty. Use {memory} MB of memory
+   and {processors}. Leave EFI off. Select the extracted disk if the wizard offers
    an existing-disk option.
 3. With the VM powered off, open Settings (Expert view if necessary).
    In Storage, attach the VDI to Controller: AHCI, SATA port 0. If it is

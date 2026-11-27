@@ -14,13 +14,15 @@ cp "$proof/terminal.png" "$release/"
 if [[ -f "$RUNNER_TEMP/lower-memory/verification.txt" ]]; then
   cp "$RUNNER_TEMP/lower-memory/verification.txt" "$release/4096-MiB.txt"
 fi
-python3 "$GITHUB_WORKSPACE/editions/instructions.py" "$SYSTEM" "$EDITION" "$MEMORY" "$name" > START-HERE.txt
+cpus=2
+if [[ -s $RUNNER_TEMP/verified-desktop-cpus ]]; then cpus=$(cat "$RUNNER_TEMP/verified-desktop-cpus"); fi
+python3 "$GITHUB_WORKSPACE/editions/instructions.py" "$SYSTEM" "$EDITION" "$MEMORY" "$name" "$cpus" > START-HERE.txt
 cp START-HERE.txt "$release/"
 {
   echo "$name"
   echo "VirtualBox release target: 7.2.22 amd64"
   echo "Verification hypervisor: $BACKEND"
-  echo "Full desktop test RAM: $MEMORY MiB; CPUs: 2"
+  echo "Full desktop test RAM: $MEMORY MiB; CPUs: $cpus"
   echo "Source commit: $GITHUB_SHA"
   echo "Package preparation run: https://github.com/$GITHUB_REPOSITORY/actions/runs/$PREPARE_RUN"
   echo "Desktop verification run: https://github.com/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"

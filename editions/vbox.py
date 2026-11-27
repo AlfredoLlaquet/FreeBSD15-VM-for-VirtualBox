@@ -49,7 +49,7 @@ def machine(disk, system, memory, temp, port, evidence):
     vbox("createvm", "--name", name, "--ostype", system + "_64", "--register",
          "--basefolder", temp / "machines")
     try:
-        vbox("modifyvm", name, "--memory", memory, "--cpus", "2", "--ioapic", "on", "--firmware", "bios",
+        vbox("modifyvm", name, "--memory", memory, "--cpus", os.environ.get("MVM_TEST_CPUS", "2"), "--ioapic", "on", "--firmware", "bios",
              "--graphicscontroller", "vboxvga", "--vram", "128", "--accelerate-3d", "off",
              "--usb-ohci", "on", "--mouse", "usbtablet", "--nic1", "nat", "--nictype1", "82540EM",
              "--cableconnected1", "on", "--natpf1", f"check,tcp,127.0.0.1,{port},,22",

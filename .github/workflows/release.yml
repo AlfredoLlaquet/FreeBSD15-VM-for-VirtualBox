@@ -59,6 +59,7 @@ jobs:
           echo "MEMORY=$memory" >> "$GITHUB_ENV"
           echo "DISK=$disk" >> "$GITHUB_ENV"
           /usr/bin/python3 -u editions/export.py "$EDITION" "$RUNNER_TEMP/checkpoint/packages.qcow2" "$disk"
+          rm -- "$RUNNER_TEMP/checkpoint/packages.qcow2"
           cd "$RUNNER_TEMP/bundle"
           sha256sum "$(basename "$disk")" > SHA256SUMS
       - name: Install Oracle VirtualBox 7.2.22
