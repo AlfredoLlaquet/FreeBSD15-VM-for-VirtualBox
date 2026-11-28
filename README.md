@@ -22,17 +22,29 @@ All four disks were tested in **VirtualBox 7.2.22**. The download size includes 
 You need VirtualBox on a 64-bit Intel or AMD computer. These are x86-64 guests. VirtualBox on an Apple silicon Mac or an ARM-based Windows computer requires a different guest architecture. **Host** means your normal computer. **Guest** means the FreeBSD desktop inside the VM window.
 
 1. **Download one edition.** On its release page, expand **Assets**. Download every file ending in `.7z.001`, `.002`, and so on into one folder. Open the first part with 7-Zip or an archive manager that supports split 7z files, and extract once. GitHub’s **Source code** links contain the build scripts. The extracted **`.vdi`** is the installed disk. Keep it in a permanent folder.
-2. **Create the machine.** In VirtualBox Manager, click **New**, give the VM a name such as **FreeBSD Plasma**, and select **BSD → FreeBSD (64-bit)**. Leave **ISO Image** empty. Use the memory shown above. Set **1 processor** for KDE Plasma and **2 processors** for the other editions. In VirtualBox, 3 GiB is **3072 MB** and 6 GiB is **6144 MB**. Leave **EFI/UEFI** unchecked. Choose **Use an existing virtual hard disk file** if offered. Otherwise, finish the wizard and attach the disk in the next step.
-3. **Attach the disk.** With the machine powered off, open **Settings → Storage**. Switch to **Expert** view if necessary. Find **Controller: AHCI** or add an **AHCI (SATA)** controller. If the wizard placed the extracted VDI under **Controller: IDE**, drag its entry onto **Controller: AHCI**. To attach it manually, select the AHCI controller, click **Add Hard Disk**, then **Add** to locate the VDI and **Choose**. Remove the attachment of any blank disk the wizard created. The downloaded VDI should be the only hard disk, on **AHCI port 0**. The empty IDE optical drive can stay where it is.
-4. **Set the remaining hardware.** Use the settings in the table below. Click **OK**, select the VM, and click **Start**.
-5. **Sign in as `desktop`.** Enter the password from the next section and press **Enter**. Password fields can stay blank while you type. The initial keyboard layout is US English.
+2. **Create the machine.** In VirtualBox Manager, click **New**, give the VM a name such as **FreeBSD Plasma**, and select **BSD → FreeBSD (64-bit)**. Leave **ISO Image** empty. Use the memory shown above. Set **1 processor** for KDE Plasma and **2 processors** for the other editions. In VirtualBox, 3 GiB is **3072 MB** and 6 GiB is **6144 MB**. Leave **UEFI** unchecked.
 
-| VirtualBox setting | Value |
+   If the wizard offers **Use an existing virtual hard disk file**, select that option, then browse to the `.vdi` file you extracted in step 1 and choose it. This attaches the file as the new VM’s hard drive. It already contains FreeBSD and your chosen desktop. If the wizard skips this option, finish creating the VM and attach the disk in step 3.
+
+3. **Attach the disk.** With the machine powered off, open **Settings → Storage**. Switch to **Expert** view if necessary. Find **Controller: AHCI** or add an **AHCI (SATA)** controller. If the wizard placed the extracted VDI under **Controller: IDE**, drag its entry onto **Controller: AHCI**. To attach it manually, select the AHCI controller, click **Add Hard Disk**, then **Add** to locate the VDI and **Choose**. Remove the attachment of any blank disk the wizard created. The downloaded VDI should be the only hard disk, on **AHCI port 0**. The empty IDE optical drive can stay where it is.
+4. **Set the remaining hardware.** In the VM’s **Settings** window, apply the settings in the table below.
+
+| VirtualBox setting | What to select |
 | --- | --- |
-| System → Motherboard | Legacy BIOS, I/O APIC enabled |
-| System → Pointing Device | USB Tablet. Enable the USB controller if prompted. USB 1.1 (OHCI) is sufficient. |
-| Display → Screen | VBoxVGA, 128 MB video memory, 3D acceleration off |
-| Network → Adapter 1 | NAT, Intel PRO/1000 MT Desktop (82540EM), Cable Connected |
+| System → Motherboard | Under **Features**, check **I/O APIC** and leave **UEFI** unchecked to use legacy BIOS. |
+| System → Motherboard → Pointing Device | Choose **USB Tablet**. Enable the USB controller if prompted. USB 1.1 (OHCI) is sufficient. |
+| Display → Screen | Choose **VBoxVGA**, set video memory to **128 MB**, and leave **3D Acceleration** unchecked. |
+| Network → Adapter 1 | Choose **NAT** and the **Intel PRO/1000 MT Desktop (82540EM)** adapter. Check **Cable Connected**. |
+
+5. **Save the settings.** Click **OK**. Your VM is now ready to start.
+6. **Start the VM.** In VirtualBox Manager, select the FreeBSD VM you just created and click **Start**.
+7. **Sign in as `desktop`.** Enter the password listed under [Sign in and change the passwords](#sign-in-and-change-the-passwords) and press **Enter**. Password fields can stay blank while you type. The initial keyboard layout is US English.
+
+## Recommended desktop settings
+
+**GNOME only.** When the FreeBSD VM locks after sitting idle, it can accept the correct password and take you straight back to the lock screen. We recommend turning off automatic screen blanking after your first sign-in so the display stays on while the VM is idle.
+
+Open **Settings → Power** and set **Screen Blank** to **Never**.
 
 ## Sign in and change the passwords
 
@@ -51,12 +63,7 @@ Open the applications menu on the panel. Thunar manages files. **Alt+F2** opens 
 
 Xfce Session `4.20.4`. The extracted VDI initially occupies **10.1 GB** on the host and can grow to **48 GiB**. [Release files and verification report.](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/releases/tag/freebsd-15.1-xfce-46054179766-1)
 
-<details>
-<summary>View the Xfce desktop</summary>
-
 ![FreeBSD with Xfce running in VirtualBox](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/releases/download/freebsd-15.1-xfce-46054179766-1/desktop.png)
-
-</details>
 
 ### GNOME
 
@@ -64,12 +71,7 @@ Press **Super** (the Windows or Command key sent to the guest) for the Activitie
 
 GNOME Shell `47.10`. The extracted VDI initially occupies **10.9 GB** on the host and can grow to **48 GiB**. It also reached the desktop at **4 GiB**. The full interactive test used **6 GiB**. [Release files and verification report.](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/releases/tag/freebsd-15.1-gnome-46054190246-1)
 
-<details>
-<summary>View the GNOME desktop</summary>
-
 ![FreeBSD with GNOME running in VirtualBox](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/releases/download/freebsd-15.1-gnome-46054190246-1/desktop.png)
-
-</details>
 
 ### KDE Plasma
 
@@ -77,12 +79,7 @@ Use the application launcher on the panel or press **Alt+Space** to search. **Do
 
 Plasma Workspace `6.7.5_1`. The extracted VDI initially occupies **15.0 GB** on the host and can grow to **48 GiB**. It also reached the desktop at **4 GiB**. The full interactive test used **6 GiB**. Both successful VirtualBox tests used **1 processor**. [Release files and verification report.](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/releases/tag/freebsd-15.1-plasma-46053271573-1)
 
-<details>
-<summary>View the KDE Plasma desktop</summary>
-
 ![FreeBSD with KDE Plasma running in VirtualBox](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/releases/download/freebsd-15.1-plasma-46053271573-1/desktop.png)
-
-</details>
 
 ### cwm
 
@@ -102,12 +99,7 @@ Press **Super+P**, type a program name, and press **Enter**. The bottom panel sh
 
 cwm `7.9`. The extracted VDI initially occupies **10.0 GB** on the host and can grow to **48 GiB**. [Release files and verification report.](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/releases/tag/freebsd-15.1-cwm-46050044052-1)
 
-<details>
-<summary>View the cwm desktop</summary>
-
 ![FreeBSD with cwm running in VirtualBox](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/releases/download/freebsd-15.1-cwm-46050044052-1/desktop.png)
-
-</details>
 
 ### Shut down or troubleshoot
 
@@ -115,7 +107,7 @@ Use the desktop’s power menu when available. From any edition, run `su -` in a
 
 | Symptom | What to check |
 | --- | --- |
-| No bootable medium, or an installer starts | Attach the extracted VDI to AHCI port 0, leave the optical drive empty, and turn EFI off. |
+| No bootable medium, or an installer starts | Attach the extracted VDI to AHCI port 0, keep the optical drive empty, and leave **UEFI** unchecked. |
 | The desktop does not appear | Check the graphics controller, video memory, 3D setting, and the edition’s RAM. |
 | The mouse is captured | Select USB Tablet. The Host key shown at the bottom of the VM window releases captured input. |
 | Login fails | Check capitalization and the US keyboard layout. The root password contains both an underscore and a period. |
