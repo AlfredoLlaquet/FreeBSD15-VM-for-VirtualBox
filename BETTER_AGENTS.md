@@ -33,8 +33,6 @@ All paths are relative to the root. Each entry in a grouped row has its own purp
 | Under `guest/cwm/home/.config/`: `conky/conky.conf`, `dunst/dunstrc`, `picom/picom.conf`, `tint2/tint2rc` | System monitor, notifications, compositing, and panel configuration, respectively. |
 | Under the same directory: `gtk-3.0/settings.ini`, `gtk-4.0/settings.ini`, `qt6ct/qt6ct.conf`, `zathura/zathurarc` | Toolkit appearance for GTK 3, GTK 4, and Qt 6, followed by PDF viewer settings. |
 
-The one-time withdrawal workflow verifies the candidate build and artifact ID before removing its staged disk. It is retired once that withdrawal completes.
-
 ## Change history
 
 - **November 27, 2026.** Added the FreeBSD 15.1 Xfce, GNOME, Plasma, and cwm builds. Successive changes refined first boot, graphical login and terminal tests, checkpoint selection, CPU and memory verification, and archive publication.
@@ -48,3 +46,4 @@ The one-time withdrawal workflow verifies the candidate build and artifact ID be
 - **November 30, NomadBSD CPU count.** The two-CPU nested host stopped with a VirtualBox ring-0 assertion. The one-CPU boot reached the official Xfce desktop and answered from a graphical terminal as `nomad`. Use one CPU for this disk’s full verification.
 - **November 30, GhostBSD first display.** The native X11 hardware detector runs before LightDM. Wait for a graphically painted screen and tolerate the short interval without a framebuffer while the monitor changes modes.
 - **November 30, edition selection.** Removed the console-only candidate after its native graphical session failed to appear in VirtualBox. Publish the usable GhostBSD and NomadBSD disks. Offer the identical VDI as a single file for a local trial and in numbered public release parts for long-term download.
+- **November 30, GhostBSD video.** The live hardware detector removes the VESA package on VirtualBox. For the fixed BIOS/VMSVGA profile, preserve GhostBSD’s packaged VESA driver and select it explicitly for its X server. The excluded build’s temporary disk was removed from the project’s download storage.
