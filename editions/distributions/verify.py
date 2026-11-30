@@ -88,12 +88,13 @@ def probe(keyboard, evidence, serial, edition, boot):
             "/sbin/sysctl -n kern.boottime; /sbin/ifconfig -a; /sbin/route -n get -inet default; df -h /",
         ]
         if edition == "hellosystem":
-            commands.append("pgrep -U $(id -u) -x Menu && echo MENU-OK; cat /etc/os-release")
+            commands.append("pgrep -U $(id -u) -x Menu && pgrep -U $(id -u) -x kwin_x11 "
+                            "&& echo MENU-AND-WM-OK; cat /etc/os-release")
         info = report(keyboard, serial, commands)
         if info:
             if (info.splitlines()[0] != user or not re.search(r"(?m)^/dev/pts/\d+$", info)
                     or f"{version}-RELEASE" not in info or "SESSION-OK" not in info
-                    or (edition == "hellosystem" and "MENU-OK" not in info)):
+                    or (edition == "hellosystem" and "MENU-AND-WM-OK" not in info)):
                 raise RuntimeError("Unexpected guest session:\n" + info)
             for _ in range(6):
                 if re.search(r"gateway:\s+10\.0\.2\.2\b", info):

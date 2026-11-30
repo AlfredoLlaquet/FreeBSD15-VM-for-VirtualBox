@@ -44,6 +44,10 @@ sed -i '' '/^monkey_patch=/d' /mnt/boot/loader.conf
 mkdir -p /mnt/usr/local/var/localize /mnt/home/desktop/.config/hello
 printf '%s\n' 'LANG="en_US.UTF-8"' 'MM_CHARSET="UTF-8"' 'TZ="UTC"' > /mnt/usr/local/var/localize/include
 touch /mnt/home/desktop/.config/hello/.helloSetupDone
+# Keep helloSystem's KWin window manager on the VM's unaccelerated X11 display.
+chroot /mnt /usr/local/bin/kwriteconfig5 --file /home/desktop/.config/kwinrc \
+    --group Compositing --key Enabled --type bool false
+grep -qx 'Enabled=false' /mnt/home/desktop/.config/kwinrc
 chroot /mnt chown -R desktop /home/desktop/.config
 gpart show ada0
 zpool status
