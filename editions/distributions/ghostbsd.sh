@@ -28,26 +28,6 @@ sysrc hostname=ghostbsd ifconfig_em0=SYNCDHCP zfs_enable=YES dbus_enable=YES lig
 rm -f /etc/rc.conf.d/install_station /etc/rc.conf.d/initial_setup /root/.xinitrc
 sysrc -f /etc/rc.conf.d/install_station install_station_enable=NO
 sysrc -f /etc/rc.conf.d/initial_setup initial_setup_enable=NO
-# The live hardware detector removes the VESA driver in a VirtualBox guest.
-# This disk uses a fixed BIOS/VMSVGA display on every boot.
-sysrc -f /etc/rc.conf.d/xconfig xconfig_enable=NO
-test -n "$(find /usr/local/lib -name vesa_drv.so -print -quit)"
-mkdir -p /etc/X11
-cat > /etc/X11/xorg.conf <<'DISPLAY'
-Section "Device"
-    Identifier "VirtualBox BIOS display"
-    Driver "vesa"
-EndSection
-Section "Screen"
-    Identifier "MATE display"
-    Device "VirtualBox BIOS display"
-    DefaultDepth 24
-    SubSection "Display"
-        Depth 24
-        Modes "1024x768" "800x600"
-    EndSubSection
-EndSection
-DISPLAY
 if pw usershow ghostbsd >/dev/null 2>&1; then pw userdel ghostbsd -r; fi
 pw useradd desktop -c "Desktop" -m -s /bin/sh -G wheel,operator,video -k /usr/share/skel
 printf '%s\n' OpenSesame | pw usermod desktop -h 0

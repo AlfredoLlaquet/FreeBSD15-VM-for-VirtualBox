@@ -1,0 +1,20 @@
+name: Stop the superseded video trial
+on:
+  push:
+    branches: [development]
+    paths: [.github/workflows/retire-video-trial.yml]
+permissions:
+  actions: write
+jobs:
+  retire:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Stop the experimental build superseded by the verified native desktop
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          path="repos/$GITHUB_REPOSITORY/actions/runs/46395440957"
+          run=$(gh api "$path")
+          jq -e '.head_sha == "8224880aba084bd99368b99ac913d3a1ab8b6e7d" and .head_branch == "development"' <<< "$run"
+          if [[ $(jq -r .status <<< "$run") != completed ]]; then gh api --method POST "$path/cancel"; fi

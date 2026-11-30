@@ -6,19 +6,22 @@ repo=${GITHUB_REPOSITORY:?}
 branch=${GITHUB_REF_NAME:?}
 name=disk-${EDITION:?}
 id=${SOURCE_RUN:-}
+has_disk() {
+  jq -e --arg name "$name" 'any(.artifacts[]; .name == $name and (.expired | not))' >/dev/null
+}
 if [[ -z $id ]]; then
   runs=$(gh api --method GET "repos/$repo/actions/runs" -f branch="$branch" -F per_page=100)
   candidates=$(jq -r '.workflow_runs[] |
     select(.path == ".github/workflows/distributions.yml" and .conclusion != "skipped") | .id' <<< "$runs")
   for candidate in $candidates; do
-    jobs=$(gh api "repos/$repo/actions/runs/$candidate/jobs")
-    if jq -e --arg name "prepare ($EDITION)" 'any(.jobs[]; .name == $name and .conclusion != "skipped")' <<< "$jobs" >/dev/null; then
+    assets=$(gh api "repos/$repo/actions/runs/$candidate/artifacts")
+    if has_disk <<< "$assets"; then
       id=$candidate
       break
     fi
   done
   if [[ -z $id ]]; then
-    echo "No installation run for $EDITION on $branch." >&2
+    echo "No completed $EDITION disk is available on $branch. Supply its installation run to wait for a build in progress." >&2
     exit 1
   fi
 fi
@@ -31,7 +34,7 @@ echo "Reading $name from installation run $id"
 mkdir -p "$RUNNER_TEMP/archive"
 for ((attempt=0; attempt<120; attempt++)); do
   assets=$(gh api "repos/$repo/actions/runs/$id/artifacts")
-  if jq -e --arg name "$name" 'any(.artifacts[]; .name == $name and (.expired | not))' <<< "$assets" >/dev/null; then
+  if has_disk <<< "$assets"; then
     gh run download "$id" --name "$name" --dir "$RUNNER_TEMP/archive"
     cd "$RUNNER_TEMP/archive"
     sha256sum -c parts.sha256

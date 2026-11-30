@@ -21,6 +21,8 @@ notes="$RUNNER_TEMP/notes.md"
   cat parts.sha256 VDI.sha256
   echo '```'
   echo
+  echo "Tested at commit \`$GITHUB_SHA\`."
+  echo
   echo "[Installation run](https://github.com/$GITHUB_REPOSITORY/actions/runs/$PREPARE_RUN) · [VirtualBox verification](https://github.com/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID)"
 } > "$notes"
 # A separate local trial of the same bytes can reuse their public prerelease.
@@ -31,7 +33,7 @@ previous=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=50" |
 if [[ -n $previous ]]; then
   tag=$previous
 else
-  gh release create "$tag" --draft --prerelease --target "$GITHUB_SHA" --title "$name for VirtualBox" --notes-file "$notes" "${parts[@]}"
+  gh release create "$tag" --draft --prerelease --target "$GITHUB_REF_NAME" --title "$name for VirtualBox" --notes-file "$notes" "${parts[@]}"
 fi
 rid=$(gh release view "$tag" --json databaseId --jq .databaseId)
 gh api --paginate "repos/$GITHUB_REPOSITORY/releases/$rid/assets" --jq '.[] | [.name,.size,.digest] | @tsv' | sort > "$RUNNER_TEMP/uploaded.tsv"

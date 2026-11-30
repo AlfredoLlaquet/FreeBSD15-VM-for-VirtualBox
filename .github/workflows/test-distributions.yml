@@ -56,10 +56,6 @@ jobs:
             mv "$evidence" "$RUNNER_TEMP/host-assertion"
             MVM_TEST_CPUS=1 /usr/bin/python3 -u editions/distributions/verify.py "$EDITION" "$DISK" "$evidence"
           fi
-      - name: Publish the checked VDI as a development prerelease
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: bash editions/distributions/publish.sh
       - name: Make the verified VDI available as a single download
         id: trial
         uses: actions/upload-artifact@v7
@@ -72,6 +68,10 @@ jobs:
         env:
           UPLOADED_DIGEST: ${{ steps.trial.outputs.artifact-digest }}
         run: test "${UPLOADED_DIGEST#sha256:}" = "$(cut -d' ' -f1 "$RUNNER_TEMP/archive/VDI.sha256")"
+      - name: Publish the checked VDI as a development prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash editions/distributions/publish.sh
       - name: Save the monitor screenshots and verification record
         if: always()
         uses: actions/upload-artifact@v7
