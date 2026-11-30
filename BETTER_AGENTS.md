@@ -19,6 +19,7 @@ All paths are relative to the root. Each entry in a grouped row has its own purp
 | `README.md`, `LICENSE`, `THIRD-PARTY-NOTICES.txt`, `.gitignore` | Reader and maintainer guide, project license, bundled-software notices, and local build exclusions. |
 | `.github/workflows/prepare.yml`, `.github/workflows/release.yml` | Install the four FreeBSD desktops’ packages and verify, archive, and publish their configured disks. |
 | `.github/workflows/distributions.yml`, `editions/distributions/media.py` | Fetch and inspect upstream distribution media on development. Verify pinned downloads before using them. |
+| `editions/distributions/build.py`, `ghostbsd.sh`, `nomadbsd.sh` (same directory) | Start the disposable FreeBSD helper, install the upstream GhostBSD ZFS snapshot, and complete the native NomadBSD first-run setup on its expanded disk. |
 | `editions/checkpoint.py`, `editions/get-checkpoint.sh`, `editions/export.py` | Build the base FreeBSD package checkpoint, retrieve its checked artifact, and provision and convert an overlay to VDI. |
 | `editions/host.sh`, `editions/vbox-host.sh` | Install host build tools and the pinned Oracle VirtualBox package. |
 | `editions/emulator.py`, `editions/vbox.py`, `editions/remote.py` | Start QEMU, start a VirtualBox test copy, and provide guest SSH, keyboard, and monitor operations. |
@@ -36,3 +37,4 @@ All paths are relative to the root. Each entry in a grouped row has its own purp
 - **November 27, 2026.** Added the FreeBSD 15.1 Xfce, GNOME, Plasma, and cwm builds. Successive changes refined first boot, graphical login and terminal tests, checkpoint selection, CPU and memory verification, and archive publication.
 - **November 28–29.** Added release screenshots and clarified VirtualBox storage, screen blanking, graphics controller selection, and paused boots.
 - **November 30.** Created development from `7e2a039`. Added this directive and file map. Began separate media preparation for HyprBSD, GhostBSD MATE, and NomadBSD Xfce. NomadBSD supplies its own FreeBSD 14.1 base.
+- **November 30, disk construction.** Pin the upstream release media and the existing FreeBSD helper by SHA-256. Use a separate target disk for installation. Check the exported sectors and verify the VDI recovered from its archive.

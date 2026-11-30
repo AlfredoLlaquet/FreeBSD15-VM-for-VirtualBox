@@ -15,9 +15,11 @@ on:
 permissions:
   contents: read
 jobs:
-  build:
+  prepare:
     runs-on: ubuntu-24.04
     timeout-minutes: 120
+    env:
+      EDITION: ${{ matrix.edition }}
     strategy:
       fail-fast: false
       matrix:
@@ -26,12 +28,45 @@ jobs:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
+      - name: Prepare the build host
+        run: bash editions/host.sh
       - name: Fetch and identify upstream media
-        env:
-          EDITION: ${{ matrix.edition }}
         run: |
           python3 -u editions/distributions/media.py "$EDITION" "$RUNNER_TEMP/media"
           file "$RUNNER_TEMP/media"
           if [[ $EDITION != nomadbsd ]]; then
             7z l -ba "$RUNNER_TEMP/media" | awk 'NR <= 35 || /([Ii]nstall|\.img|\.tar|\.txz|\.zst|\.uzip)/'
           fi
+      - name: Install and compare the standalone disk
+        run: |
+          case "$EDITION" in
+            hyprbsd) name=HyprBSD-15.1-RELEASE-amd64 ;;
+            ghostbsd) name=GhostBSD-26.3.R15.1p6-MATE-amd64 ;;
+            nomadbsd) name=NomadBSD-141R-20240711-Xfce-amd64 ;;
+          esac
+          cd "$RUNNER_TEMP"
+          /usr/bin/python3 -u "$GITHUB_WORKSPACE/editions/distributions/build.py" "$EDITION" media "$name.vdi"
+          mkdir archive
+          sha256sum "$name.vdi" > archive/VDI.sha256
+          qemu-img info --output=json "$name.vdi" > archive/disk.json
+          7z a -bd -t7z -mx=3 -mmt=2 -v1800m "archive/$name.7z" "$name.vdi"
+          7z t -bd "archive/$name.7z.001"
+          digest=$(7z x -so "archive/$name.7z.001" "$name.vdi" | sha256sum | cut -d' ' -f1)
+          test "$digest" = "$(cut -d' ' -f1 archive/VDI.sha256)"
+          cd archive
+          sha256sum -- *.7z.* > parts.sha256
+      - name: Keep the disk for VirtualBox
+        uses: actions/upload-artifact@v7
+        with:
+          name: disk-${{ matrix.edition }}
+          path: ${{ runner.temp }}/archive/
+          compression-level: 0
+          retention-days: 2
+      - name: Keep installation diagnostics
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: installation-${{ matrix.edition }}
+          path: ${{ runner.temp }}/installation/*.log
+          if-no-files-found: ignore
+          retention-days: 2

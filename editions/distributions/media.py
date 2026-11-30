@@ -1,16 +1,14 @@
 """Download the upstream amd64 file and verify its bytes before installation."""
 import hashlib
-from html.parser import HTMLParser
 from pathlib import Path
-import re
 import subprocess
 import sys
-from urllib.parse import urljoin, urlsplit
-from urllib.request import urlopen
 
 GHOST = "GhostBSD-26.3.R15.1p6.iso"
 NOMAD = "nomadbsd-141R-20240711.amd64.ufs.img.lzma"
 SOURCES = {
+    "hyprbsd": ("337bcfd66c174bb2281afa767317fc9950a1db2821ff9f157a3a6841cd1058c4",
+                ["https://download.hyprbsd.org/hyprbsd-15.1-RELEASE.iso"]),
     "ghostbsd": ("2d1b46e7d0d9339ef04d2ee386783a2431f43eecb873b8f11b7109a43c577f7f",
                  [f"https://{host}/releases/amd64/26.3.R15.1p6/{GHOST}" for host in
                   ("download.ghostbsd.org", "download.fr.ghostbsd.org", "download.bg.ghostbsd.org")]),
@@ -19,39 +17,9 @@ SOURCES = {
 }
 
 
-class Links(HTMLParser):
-    def __init__(self):
-        super().__init__()
-        self.hrefs = []
-
-    def handle_starttag(self, tag, attrs):
-        if tag == "a" and (href := dict(attrs).get("href")):
-            self.hrefs.append(href)
-
-
-def hypr_media():
-    for page in ["https://hyprbsd.org/", "https://hyprbsd.org/releases.html", "https://hyprbsd.org/download/"]:
-        try:
-            with urlopen(page, timeout=25) as response:
-                html = response.read().decode()
-                final_url = response.geturl()
-        except OSError as error:
-            print(f"{page}: {error}", flush=True)
-            continue
-        links = Links()
-        links.feed(html)
-        sources = [urljoin(final_url, a) for a in links.hrefs if urlsplit(a).path.lower().endswith(".iso")]
-        hashes = re.findall(r"\b[0-9a-fA-F]{64}\b", html)
-        if sources:
-            print("Upstream ISO links:", sources[:8], "SHA256 values:", hashes[:8], flush=True)
-        if len(set(hashes)) == 1 and sources and all(s.startswith("https://") for s in sources):
-            return hashes[0].lower(), list(dict.fromkeys(sources))
-    raise RuntimeError("No unambiguous ISO and checksum on the official HyprBSD release pages")
-
-
 def main():
     edition, dest = sys.argv[1:]
-    digest, urls = hypr_media() if edition == "hyprbsd" else SOURCES[edition]
+    digest, urls = SOURCES[edition]
     target = Path(dest)
     target.parent.mkdir(parents=True, exist_ok=True)
     partial = target.with_suffix(".part")
