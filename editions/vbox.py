@@ -22,7 +22,7 @@ class Keyboard:
                 raise RuntimeError(f"VirtualBox stopped the VM in state {state}. See VBox.log.")
 
     def key(self, *names):
-        codes = {"ret": "1c", "esc": "01", "backspace": "0e", "tab": "0f", "spc": "39", "shift": "2a",
+        codes = {"ret": "1c", "esc": "01", "backspace": "0e", "tab": "0f", "spc": "39", "shift": "2a", "ctrl": "1d", "t": "14",
                  "alt": "38", "meta_l": "e0 5b", "f1": "3b", "f2": "3c", "p": "19", "l": "26",
                  "f": "21", "w": "11", "e": "12", "b": "30", "m": "32"}
         down = [codes[name].split() for name in names]
@@ -39,7 +39,7 @@ class Keyboard:
 
 
 @contextlib.contextmanager
-def machine(disk, system, memory, temp, port, evidence):
+def machine(disk, system, memory, temp, port, evidence, *, firmware="bios", graphics="vboxvga", serial=None):
     # Register only an independent copy. VirtualBox can update the VDI header
     # of even an immutable parent when it first registers a qemu-img export.
     copy = temp / "desktop-test.vdi"
@@ -49,11 +49,15 @@ def machine(disk, system, memory, temp, port, evidence):
     vbox("createvm", "--name", name, "--ostype", system + "_64", "--register",
          "--basefolder", temp / "machines")
     try:
-        vbox("modifyvm", name, "--memory", memory, "--cpus", os.environ.get("MVM_TEST_CPUS", "2"), "--ioapic", "on", "--firmware", "bios",
-             "--graphicscontroller", "vboxvga", "--vram", "128", "--accelerate-3d", "off",
+        vbox("modifyvm", name, "--memory", memory, "--cpus", os.environ.get("MVM_TEST_CPUS", "2"), "--ioapic", "on", "--firmware", firmware,
+             "--graphicscontroller", graphics, "--vram", "128", "--accelerate-3d", "off",
              "--usb-ohci", "on", "--mouse", "usbtablet", "--nic1", "nat", "--nictype1", "82540EM",
-             "--cableconnected1", "on", "--natpf1", f"check,tcp,127.0.0.1,{port},,22",
+             "--cableconnected1", "on",
              "--boot1", "disk", "--boot2", "none", "--boot3", "none", "--boot4", "none")
+        if port is not None:
+            vbox("modifyvm", name, "--natpf1", f"check,tcp,127.0.0.1,{port},,22")
+        if serial is not None:
+            vbox("modifyvm", name, "--uart1", "0x3F8", "4", "--uartmode1", "file", serial)
         vbox("storagectl", name, "--name", "AHCI", "--add", "sata", "--controller", "IntelAhci", "--portcount", "1")
         vbox("storageattach", name, "--storagectl", "AHCI", "--port", "0", "--device", "0",
              "--type", "hdd", "--medium", copy)

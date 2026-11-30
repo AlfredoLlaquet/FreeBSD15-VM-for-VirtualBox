@@ -21,6 +21,7 @@ All paths are relative to the root. Each entry in a grouped row has its own purp
 | `.github/workflows/distributions.yml`, `editions/distributions/media.py` | Fetch and inspect upstream distribution media on development. Verify pinned downloads before using them. |
 | `editions/distributions/build.py`, `ghostbsd.sh`, `nomadbsd.sh` (same directory) | Start the disposable FreeBSD helper, install the upstream GhostBSD ZFS snapshot, and complete the native NomadBSD first-run setup on its expanded disk. |
 | `editions/distributions/hyprbsd.sh` | Answer the native HyprBSD installer on a temporary CD, check the installed binaries, and export the pool. |
+| `.github/workflows/test-distributions.yml`, `editions/distributions/get-disk.sh`, `editions/distributions/verify.py`, `editions/distributions/publish.sh` | Retrieve an edition from a development build, exercise the guest through VirtualBox on two boots, and publish the checked VDI archive. |
 | `editions/checkpoint.py`, `editions/get-checkpoint.sh`, `editions/export.py` | Build the base FreeBSD package checkpoint, retrieve its checked artifact, and provision and convert an overlay to VDI. |
 | `editions/host.sh`, `editions/vbox-host.sh` | Install host build tools and the pinned Oracle VirtualBox package. |
 | `editions/emulator.py`, `editions/vbox.py`, `editions/remote.py` | Start QEMU, start a VirtualBox test copy, and provide guest SSH, keyboard, and monitor operations. |
@@ -43,3 +44,4 @@ All paths are relative to the root. Each entry in a grouped row has its own purp
 - **November 30, HyprBSD installation.** Use the installer and offline package snapshot from the verified upstream ISO. Select the new disk by its build-time serial number and retain the upstream EFI boot layout.
 - **November 30, GhostBSD boot.** The install reached the boot-code write. Set the dotted loader tunable directly in `loader.conf`, since `sysrc` accepts shell variable names.
 - **November 30, installer boot.** The HyprBSD ISO stores its El Torito loaders outside the file tree. Reuse the original 2,048-byte BIOS loader when mastering the temporary build CD. The final VDI uses the native installer’s EFI partition.
+- **November 30, local trial downloads.** Keep only the VDI inside the split download. Check its SHA-256 after extraction, type into the guest’s graphical terminal on two boots, record its session process and boot time, and stage each successful edition as a development prerelease.

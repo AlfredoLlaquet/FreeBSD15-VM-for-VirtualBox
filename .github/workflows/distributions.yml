@@ -4,7 +4,11 @@ on:
     branches: [development]
     paths:
       - .github/workflows/distributions.yml
-      - editions/distributions/**
+      - editions/distributions/build.py
+      - editions/distributions/media.py
+      - editions/distributions/hyprbsd.sh
+      - editions/distributions/ghostbsd.sh
+      - editions/distributions/nomadbsd.sh
   workflow_dispatch:
     inputs:
       edition:
@@ -16,6 +20,7 @@ permissions:
   contents: read
 jobs:
   prepare:
+    if: github.ref_name == 'development' && !contains(github.event.head_commit.message, '[verify disks]')
     runs-on: ubuntu-24.04
     timeout-minutes: 120
     env:
@@ -73,3 +78,13 @@ jobs:
           path: ${{ runner.temp }}/installation/*.log
           if-no-files-found: ignore
           retention-days: 2
+  verify:
+    needs: prepare
+    if: ${{ !cancelled() && needs.prepare.result != 'skipped' }}
+    permissions:
+      actions: read
+      contents: write
+    uses: ./.github/workflows/test-distributions.yml
+    with:
+      edition: ${{ inputs.edition || 'all' }}
+      source_run: ${{ format('{0}', github.run_id) }}

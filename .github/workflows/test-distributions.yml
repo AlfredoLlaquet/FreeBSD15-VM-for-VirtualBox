@@ -1,0 +1,70 @@
+name: Test and publish distribution disks
+on:
+  workflow_call:
+    inputs:
+      edition: {type: string, required: true}
+      source_run: {type: string, required: true}
+  workflow_dispatch:
+    inputs:
+      edition:
+        type: choice
+        options: [all, hyprbsd, ghostbsd, nomadbsd]
+        default: all
+      source_run:
+        type: string
+        description: Distribution installation run on this branch
+  push:
+    branches: [development]
+    paths:
+      - .github/workflows/test-distributions.yml
+      - editions/distributions/get-disk.sh
+      - editions/distributions/verify.py
+      - editions/distributions/publish.sh
+permissions:
+  actions: read
+  contents: write
+jobs:
+  verify:
+    if: github.ref_name == 'development' && (inputs.source_run != '' || github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[verify disks]'))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        edition: ${{ fromJSON(contains(github.event.head_commit.message, '[hyprbsd]') && '["hyprbsd"]' || contains(github.event.head_commit.message, '[ghostbsd]') && '["ghostbsd"]' || contains(github.event.head_commit.message, '[nomadbsd]') && '["nomadbsd"]' || (inputs.edition == '' || inputs.edition == 'all') && '["hyprbsd","ghostbsd","nomadbsd"]' || format('["{0}"]', inputs.edition)) }}
+    env:
+      EDITION: ${{ matrix.edition }}
+      SOURCE_RUN: ${{ inputs.source_run }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - run: bash editions/host.sh
+      - name: Read the disk and check the complete archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash editions/distributions/get-disk.sh
+      - name: Install VirtualBox 7.2.22
+        run: bash editions/vbox-host.sh
+      - name: Test the desktop on a disposable disk copy
+        run: |
+          evidence="$RUNNER_TEMP/evidence"
+          if ! /usr/bin/python3 -u editions/distributions/verify.py "$EDITION" "$DISK" "$evidence"; then
+            grep -Fq 'Guru Meditation -2701 (VERR_VMM_RING0_ASSERTION)' "$evidence/VBox.log" || exit 1
+            mv "$evidence" "$RUNNER_TEMP/host-assertion"
+            MVM_TEST_CPUS=1 /usr/bin/python3 -u editions/distributions/verify.py "$EDITION" "$DISK" "$evidence"
+          fi
+      - name: Publish the checked VDI as a development prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash editions/distributions/publish.sh
+      - name: Save the monitor screenshots and verification record
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: evidence-${{ matrix.edition }}
+          path: |
+            ${{ runner.temp }}/evidence/
+            ${{ runner.temp }}/host-assertion/
+          if-no-files-found: ignore
+          retention-days: 7

@@ -1,0 +1,50 @@
+#!/usr/bin/env bash
+# Use a preparation run from this repository and branch. A failed sibling
+# edition does not invalidate an archive that already passed its own checks.
+set -euo pipefail
+repo=${GITHUB_REPOSITORY:?}
+branch=${GITHUB_REF_NAME:?}
+name=disk-${EDITION:?}
+id=${SOURCE_RUN:-}
+if [[ -z $id ]]; then
+  runs=$(gh api --method GET "repos/$repo/actions/runs" -f branch="$branch" -F per_page=100)
+  id=$(jq -er --arg edition "$EDITION" '
+    [.workflow_runs[] | select(.path == ".github/workflows/distributions.yml") |
+     select(.head_commit.message // "" | contains("[verify disks]") | not) |
+     select((.head_commit.message // "" | test("\\[(hyprbsd|ghostbsd|nomadbsd)\\]") | not) or
+            (.head_commit.message // "" | contains("[" + $edition + "]")))] | first.id' <<< "$runs")
+fi
+[[ $id =~ ^[0-9]+$ ]]
+run=$(gh api "repos/$repo/actions/runs/$id")
+jq -e --arg branch "$branch" --arg repo "$repo" '
+  .head_branch == $branch and .head_repository.full_name == $repo and
+  .path == ".github/workflows/distributions.yml"' <<< "$run" >/dev/null
+echo "Reading $name from installation run $id"
+mkdir -p "$RUNNER_TEMP/archive"
+for ((attempt=0; attempt<120; attempt++)); do
+  assets=$(gh api "repos/$repo/actions/runs/$id/artifacts")
+  if jq -e --arg name "$name" 'any(.artifacts[]; .name == $name and (.expired | not))' <<< "$assets" >/dev/null; then
+    gh run download "$id" --name "$name" --dir "$RUNNER_TEMP/archive"
+    cd "$RUNNER_TEMP/archive"
+    sha256sum -c parts.sha256
+    parts=(*.7z.001)
+    [[ ${#parts[@]} = 1 && -f ${parts[0]} ]]
+    disk=${parts[0]%.7z.001}.vdi
+    7z x -bd "${parts[0]}" "$disk"
+    sha256sum -c VDI.sha256
+    test -f "$disk"
+    printf 'DISK=%s\nPREPARE_RUN=%s\n' "$PWD/$disk" "$id" >> "$GITHUB_ENV"
+    exit 0
+  fi
+  jobs=$(gh api "repos/$repo/actions/runs/$id/jobs")
+  if jq -e --arg name "prepare ($EDITION)" 'any(.jobs[]; .name == $name and .status == "completed" and .conclusion != "success")' <<< "$jobs" >/dev/null; then
+    echo "The $EDITION installation job failed in run $id." >&2
+    exit 1
+  fi
+  if [[ $(gh api "repos/$repo/actions/runs/$id" --jq .status) == completed ]]; then
+    echo "Installation run $id has no live $name artifact." >&2
+    exit 1
+  fi
+  sleep 30
+done
+exit 1
