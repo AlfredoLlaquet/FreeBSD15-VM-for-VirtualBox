@@ -1,5 +1,7 @@
 """Install the upstream distribution into a fresh 48 GiB disk and export a standalone VDI."""
 from pathlib import Path
+import mmap
+import shutil
 import subprocess
 import sys
 import time
@@ -19,18 +21,23 @@ def check_digest(path, digest):
     run("sha256sum", "-c", "-", input=f"{digest}  {path}\n", text=True)
 
 
-def emulated_boot(system, work, log_name, *, second_disk=None, media=None, seed=None):
+def emulated_boot(system, work, log_name, *, second_disk=None, media=None, seed=None, installer_usb=None):
+    system_options = "serial=VMTargetDisk" if installer_usb else "bootindex=1"
     args = ["qemu-system-x86_64", "-machine", "pc,accel=kvm:tcg", "-cpu", "max", "-smp", "2",
             "-m", "6144", "-display", "none", "-vga", "std", "-monitor", "none", "-no-reboot",
             "-nic", "user,model=e1000", "-device", "ich9-ahci,id=sata",
             "-drive", f"if=none,id=os,file={system},format=qcow2",
-            "-device", "ide-hd,bus=sata.0,drive=os,bootindex=1", "-serial", "stdio"]
+            "-device", f"ide-hd,bus=sata.0,drive=os,{system_options}", "-serial", "stdio"]
     if second_disk:
         args += ["-drive", f"if=none,id=target,file={second_disk},format=qcow2",
                  "-device", "ide-hd,bus=sata.1,drive=target,serial=VMTargetDisk"]
     if media:
         args += ["-drive", f"if=none,id=media,file={media},format=raw,media=cdrom,readonly=on",
-                 "-device", "ide-cd,bus=sata.2,drive=media"]
+                 "-device", "ide-cd,bus=sata.2,drive=media" + (",bootindex=1" if installer_usb else "")]
+    if installer_usb:
+        args += ["-device", "piix3-usb-uhci,id=usb", "-drive",
+                 f"if=none,id=setup,file={installer_usb},format=raw,readonly=on",
+                 "-device", "usb-storage,bus=usb.0,drive=setup"]
     if seed:
         args += ["-drive", f"if=none,id=seed,file={seed},format=raw,media=cdrom,readonly=on",
                  "-device", "ide-cd,bus=ide.1,drive=seed"]
@@ -75,6 +82,28 @@ def install_with_helper(edition, media, work, target):
     helper.unlink()
 
 
+def install_hellosystem(media, work, target):
+    # Enable the ISO's documented live-boot hook. Replace one comment inside its
+    # loader.conf, preserving the hybrid boot records and compressed system.
+    live = work / "installer.iso"
+    shutil.copyfile(media, live)
+    header = b'init_script="/boot/init_script"\n\n'
+    comment = b"# Messages about which partition the kernel can see"
+    setting = b'monkey_patch="YES"'
+    with live.open("r+b") as file, mmap.mmap(file.fileno(), 0) as data:
+        at = data.find(header + comment)
+        if at < 0 or data.find(header + comment, at + 1) >= 0:
+            raise ValueError("Could not identify the upstream live loader configuration")
+        start = at + len(header)
+        data[start:start + len(comment)] = setting.ljust(len(comment))
+    usb = work / "installer.fat"
+    with usb.open("xb") as file:
+        file.truncate(8 * 1024 * 1024)
+    run("mformat", "-i", usb, "-v", "MONKEYPATCH", "::")
+    run("mcopy", "-i", usb, HERE / "hellosystem.sh", "::monkeypatch.sh")
+    emulated_boot(target, work, "install", media=live, installer_usb=usb)
+
+
 def main():
     edition, media_path, out_path = sys.argv[1:]
     media, out = Path(media_path).resolve(strict=True), Path(out_path).resolve()
@@ -94,7 +123,10 @@ def main():
         run("qemu-img", "resize", target, "48G")
     else:
         run("qemu-img", "create", "-f", "qcow2", target, "48G")
-    install_with_helper(edition, media, work, target)
+    if edition == "hellosystem":
+        install_hellosystem(media, work, target)
+    else:
+        install_with_helper(edition, media, work, target)
     if edition == "nomadbsd":
         emulated_boot(target, work, "first-boot")
     run("qemu-img", "check", "-q", target)

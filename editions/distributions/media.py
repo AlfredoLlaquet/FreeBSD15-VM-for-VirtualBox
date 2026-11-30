@@ -6,7 +6,10 @@ import sys
 
 GHOST = "GhostBSD-26.3.R15.1p6.iso"
 NOMAD = "nomadbsd-141R-20240711.amd64.ufs.img.lzma"
+HELLO = "hello-0.8.1_0H324-FreeBSD-13.1-amd64.iso"
 SOURCES = {
+    "hellosystem": ("51eeb513d83cf9017f38ec1edd208cab38c9d607458a5d6d0c02ae01e86bf244",
+                    [f"https://github.com/helloSystem/ISO/releases/download/r0.8.1/{HELLO}"]),
     "ghostbsd": ("2d1b46e7d0d9339ef04d2ee386783a2431f43eecb873b8f11b7109a43c577f7f",
                  [f"https://{host}/releases/amd64/26.3.R15.1p6/{GHOST}" for host in
                   ("download.ghostbsd.org", "download.fr.ghostbsd.org", "download.bg.ghostbsd.org")]),

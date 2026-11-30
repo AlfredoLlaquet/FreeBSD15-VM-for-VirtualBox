@@ -8,7 +8,7 @@ on:
     inputs:
       edition:
         type: choice
-        options: [all, ghostbsd, nomadbsd]
+        options: [all, ghostbsd, nomadbsd, hellosystem]
         default: all
       source_run:
         type: string
@@ -31,7 +31,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        edition: ${{ fromJSON(contains(github.event.head_commit.message, '[ghostbsd]') && '["ghostbsd"]' || contains(github.event.head_commit.message, '[nomadbsd]') && '["nomadbsd"]' || (inputs.edition == '' || inputs.edition == 'all') && '["ghostbsd","nomadbsd"]' || format('["{0}"]', inputs.edition)) }}
+        edition: ${{ fromJSON(contains(github.event.head_commit.message, '[ghostbsd]') && '["ghostbsd"]' || contains(github.event.head_commit.message, '[nomadbsd]') && '["nomadbsd"]' || contains(github.event.head_commit.message, '[hellosystem]') && '["hellosystem"]' || (inputs.edition == '' || inputs.edition == 'all') && '["ghostbsd","nomadbsd","hellosystem"]' || format('["{0}"]', inputs.edition)) }}
     env:
       EDITION: ${{ matrix.edition }}
       SOURCE_RUN: ${{ inputs.source_run }}

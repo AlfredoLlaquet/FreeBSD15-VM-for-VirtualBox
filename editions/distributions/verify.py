@@ -16,6 +16,7 @@ from vbox import machine
 PROFILES = {
     "ghostbsd": (8192, "desktop", "mate-panel", "15.1"),
     "nomadbsd": (4096, "nomad", "xfce4-panel", "14.1"),
+    "hellosystem": (4096, "desktop", "Filer", "13.1"),
 }
 
 
@@ -75,17 +76,25 @@ def probe(keyboard, evidence, serial, edition, boot):
         if not painted(shot):
             time.sleep(6)
             continue
-        keyboard.key("ctrl", "alt", "t")
+        if edition == "hellosystem":
+            keyboard.key("alt", "spc")
+            time.sleep(2)
+            line(keyboard, "Terminal")
+        else:
+            keyboard.key("ctrl", "alt", "t")
         time.sleep(4)
         line(keyboard, "/bin/sh")
         commands = [
             f"id -un; tty; freebsd-version -u; pgrep -U $(id -u) -x {session} && echo SESSION-OK",
             "/sbin/sysctl -n kern.boottime; /sbin/ifconfig -a; /sbin/route -n get -inet default; df -h /",
         ]
+        if edition == "hellosystem":
+            commands.append("pgrep -U $(id -u) -x Menu && echo MENU-OK; cat /etc/os-release")
         info = report(keyboard, serial, commands)
         if info:
             if (info.splitlines()[0] != user or not re.search(r"(?m)^/dev/pts/\d+$", info)
-                    or f"{version}-RELEASE" not in info or "SESSION-OK" not in info):
+                    or f"{version}-RELEASE" not in info or "SESSION-OK" not in info
+                    or (edition == "hellosystem" and "MENU-OK" not in info)):
                 raise RuntimeError("Unexpected guest session:\n" + info)
             for _ in range(6):
                 if re.search(r"gateway:\s+10\.0\.2\.2\b", info):

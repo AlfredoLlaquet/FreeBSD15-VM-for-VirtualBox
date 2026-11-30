@@ -8,12 +8,13 @@ on:
       - editions/distributions/media.py
       - editions/distributions/ghostbsd.sh
       - editions/distributions/nomadbsd.sh
+      - editions/distributions/hellosystem.sh
   workflow_dispatch:
     inputs:
       edition:
         type: choice
         description: Distribution to build
-        options: [all, ghostbsd, nomadbsd]
+        options: [all, ghostbsd, nomadbsd, hellosystem]
         default: all
 permissions:
   contents: read
@@ -27,13 +28,16 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        edition: ${{ fromJSON(contains(github.event.head_commit.message, '[ghostbsd]') && '["ghostbsd"]' || contains(github.event.head_commit.message, '[nomadbsd]') && '["nomadbsd"]' || (inputs.edition == '' || inputs.edition == 'all') && '["ghostbsd","nomadbsd"]' || format('["{0}"]', inputs.edition)) }}
+        edition: ${{ fromJSON(contains(github.event.head_commit.message, '[ghostbsd]') && '["ghostbsd"]' || contains(github.event.head_commit.message, '[nomadbsd]') && '["nomadbsd"]' || contains(github.event.head_commit.message, '[hellosystem]') && '["hellosystem"]' || (inputs.edition == '' || inputs.edition == 'all') && '["ghostbsd","nomadbsd","hellosystem"]' || format('["{0}"]', inputs.edition)) }}
     steps:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
       - name: Prepare the build host
         run: bash editions/host.sh
+      - name: Prepare the helloSystem installer USB
+        if: matrix.edition == 'hellosystem'
+        run: sudo apt-get -y install --no-install-recommends mtools
       - name: Fetch and identify upstream media
         run: |
           python3 -u editions/distributions/media.py "$EDITION" "$RUNNER_TEMP/media"
@@ -45,6 +49,7 @@ jobs:
         run: |
           case "$EDITION" in
             ghostbsd) name=GhostBSD-26.3.R15.1p6-MATE-amd64 ;;
+            hellosystem) name=helloSystem-0.8.1-0H324-amd64 ;;
             nomadbsd) name=NomadBSD-141R-20240711-Xfce-amd64 ;;
           esac
           cd "$RUNNER_TEMP"

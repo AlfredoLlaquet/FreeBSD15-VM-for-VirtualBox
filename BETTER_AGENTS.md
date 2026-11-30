@@ -5,9 +5,9 @@ In this file, the assistant must maintain the change history, record the decisio
 ## Directives and decisions
 
 - Update this record with each repository change. Keep the opening paragraph and the instruction in `AGENTS.md` verbatim.
-- Work on the requested branch. The four existing desktop editions start with the official FreeBSD cloud disk. Build GhostBSD and NomadBSD from the named projects’ own media so they retain their desktop, configuration, and release identity.
+- Work on the requested branch. The four existing desktop editions start with the official FreeBSD cloud disk. Build GhostBSD, NomadBSD, and helloSystem from the named projects’ own media so they retain their desktop, configuration, and release identity.
 - The README serves readers in two stages. Above the Nerd Section, explain download, setup, everyday operation, and troubleshooting. In the Nerd Section, explain how the actual disk was built and what the tests establish. Link verified results for the specific edition.
-- Put development downloads on a prerelease tied to the development commit. The local setup instructions belong in the README. For these two editions the archive contains only the VDI.
+- Put development downloads on a prerelease tied to the development commit. The local setup instructions belong in the README. Each distribution archive contains only its VDI.
 
 ## Repository map
 
@@ -19,7 +19,8 @@ All paths are relative to the root. Each entry in a grouped row has its own purp
 | `README.md`, `LICENSE`, `THIRD-PARTY-NOTICES.txt`, `.gitignore` | Reader and maintainer guide, project license, bundled-software notices, and local build exclusions. |
 | `.github/workflows/prepare.yml`, `.github/workflows/release.yml` | Install the four FreeBSD desktops’ packages and verify, archive, and publish their configured disks. |
 | `.github/workflows/distributions.yml`, `editions/distributions/media.py` | Fetch and inspect upstream distribution media on development. Verify pinned downloads before using them. |
-| `editions/distributions/build.py`, `ghostbsd.sh`, `nomadbsd.sh` (same directory) | Start the disposable FreeBSD helper, install the upstream GhostBSD ZFS snapshot, and complete the native NomadBSD first-run setup on its expanded disk. |
+| `editions/distributions/build.py`, `ghostbsd.sh`, `nomadbsd.sh` (same directory) | Run guest installation and export a standalone VDI. The two shell scripts install the upstream GhostBSD ZFS snapshot and complete the native NomadBSD first-run setup, respectively. |
+| `editions/distributions/hellosystem.sh` | Use helloSystem’s live boot hook and native ZFS installer, then set up the local trial account and US English preferences. |
 | `.github/workflows/test-distributions.yml`, `editions/distributions/get-disk.sh`, `editions/distributions/verify.py`, `editions/distributions/publish.sh` | Retrieve an edition from a development build, exercise the guest through VirtualBox on two boots, and publish the checked VDI archive. |
 | `docs/screenshots/ghostbsd.png`, `docs/screenshots/nomadbsd.png` | Actual VirtualBox monitor captures of the installed MATE and Xfce desktops, shown in the README. |
 | `editions/checkpoint.py`, `editions/get-checkpoint.sh`, `editions/export.py` | Build the base FreeBSD package checkpoint, retrieve its checked artifact, and provision and convert an overlay to VDI. |
@@ -50,3 +51,4 @@ All paths are relative to the root. Each entry in a grouped row has its own purp
 - **November 30, GhostBSD video.** The live hardware detector removes the VESA package on VirtualBox. Prepared a fixed VESA configuration while the native driver trial was running. The excluded build’s temporary disk was removed from the project’s download storage.
 - **November 30, verified native desktops.** The original GhostBSD disk reached MATE, opened its terminal and rebooted successfully with the upstream hardware detector. Retained that configuration and retired the unused VESA trial. NomadBSD reached Xfce twice on one CPU. Provide the raw verified VDI before staging the public archive. A release on development records the exact installation and verification runs.
 - **November 30, handoff.** Updated the README's edition chooser, local setup, sign-in, troubleshooting, and Nerd Section. Added the two guest screenshots. Verified GhostBSD on 8 GiB with two CPUs and NomadBSD on 4 GiB with one CPU, each across a guest-requested reboot. The direct VDI downloads use the same bytes as the two-part public archives.
+- **November 30, helloSystem installation.** Added the upstream stable 0.8.1 build 0H324 as a candidate. Its ISO carries FreeBSD 13.1. Use the native installer and require its Filer, Menu, graphical terminal, network, and a second boot before listing the disk for download.

@@ -11,7 +11,11 @@ tag="development-$EDITION-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
 parts=("$name".7z.*)
 notes="$RUNNER_TEMP/notes.md"
 {
-  echo "Download all ${#parts[@]} numbered archive parts into one folder. Opening the first part extracts \`$name.vdi\`."
+  if (( ${#parts[@]} == 1 )); then
+    echo "Open \`${parts[0]}\` with 7-Zip to extract \`$name.vdi\`."
+  else
+    echo "Download all ${#parts[@]} numbered archive parts into one folder. Opening the first part extracts \`$name.vdi\`."
+  fi
   echo
   echo "[VirtualBox setup and first sign-in](https://github.com/$GITHUB_REPOSITORY/blob/development/README.md#set-up-virtualbox)"
   echo
