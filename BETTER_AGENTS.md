@@ -1,0 +1,38 @@
+In this file, the assistant must maintain the change history, record the decisions made, keep an up-to-date map of all repository files explaining their purpose, explain the directives to be followed, and document how new decisions translate into new or updated directives and files.
+
+# Maintaining the VirtualBox desktop collection
+
+## Directives and decisions
+
+- Update this record with each repository change. Keep the opening paragraph and the instruction in `AGENTS.md` verbatim.
+- Work on the requested branch. The four existing desktop editions start with the official FreeBSD cloud disk. Build the three distribution editions from the named projects’ own media so they retain their desktop, configuration, and release identity.
+- The README serves readers in two stages. Above the Nerd Section, explain download, setup, everyday operation, and troubleshooting. In the Nerd Section, explain how the actual disk was built and what the tests establish. Link verified results for the specific edition.
+- Put development downloads on a prerelease tied to the development commit. The local setup instructions belong in the README. For these three editions the archive contains only the VDI.
+
+## Repository map
+
+All paths are relative to the root. Each entry in a grouped row has its own purpose.
+
+| File | Purpose |
+| --- | --- |
+| `AGENTS.md`, `BETTER_AGENTS.md` | Maintenance instruction and its history, decisions, and file map. |
+| `README.md`, `LICENSE`, `THIRD-PARTY-NOTICES.txt`, `.gitignore` | Reader and maintainer guide, project license, bundled-software notices, and local build exclusions. |
+| `.github/workflows/prepare.yml`, `.github/workflows/release.yml` | Install the four FreeBSD desktops’ packages and verify, archive, and publish their configured disks. |
+| `.github/workflows/distributions.yml`, `editions/distributions/media.py` | Fetch and inspect upstream distribution media on development. Verify pinned downloads before using them. |
+| `editions/checkpoint.py`, `editions/get-checkpoint.sh`, `editions/export.py` | Build the base FreeBSD package checkpoint, retrieve its checked artifact, and provision and convert an overlay to VDI. |
+| `editions/host.sh`, `editions/vbox-host.sh` | Install host build tools and the pinned Oracle VirtualBox package. |
+| `editions/emulator.py`, `editions/vbox.py`, `editions/remote.py` | Start QEMU, start a VirtualBox test copy, and provide guest SSH, keyboard, and monitor operations. |
+| `editions/check.py`, `editions/verify-desktop.sh`, `editions/focus.c` | Exercise the installed desktop, handle a known nested-host assertion, and focus a guest X11 window for keyboard tests. |
+| `editions/instructions.py`, `editions/package.sh`, `editions/publish.sh` | Generate the four original editions’ guides, check their split archives, and verify uploaded assets before release. |
+| `guest/packages.sh`, `guest/provision.sh`, `guest/gdm.sh`, `guest/greeter.sh`, `guest/plasma-session.sh` | Install packages, configure the guest, set up GDM, configure xdm, and launch Plasma X11. |
+| `guest/cwm/KEYS.txt`, `guest/cwm/install.sh` | Keyboard reference and installer for the custom cwm desktop. |
+| `guest/cwm/bin/mvm-cwm-session`, `mvm-keys`, `mvm-launch`, `mvm-screenshot` (same directory) | Start the session, show the key guide, launch an application, and capture a screenshot. |
+| `guest/cwm/home/.Xresources`, `.cwmrc`, `.gtkrc-2.0` (same directory) | X resource defaults, cwm key bindings and window rules, and GTK 2 appearance. |
+| Under `guest/cwm/home/.config/`: `conky/conky.conf`, `dunst/dunstrc`, `picom/picom.conf`, `tint2/tint2rc` | System monitor, notifications, compositing, and panel configuration, respectively. |
+| Under the same directory: `gtk-3.0/settings.ini`, `gtk-4.0/settings.ini`, `qt6ct/qt6ct.conf`, `zathura/zathurarc` | Toolkit appearance for GTK 3, GTK 4, and Qt 6, followed by PDF viewer settings. |
+
+## Change history
+
+- **November 27, 2026.** Added the FreeBSD 15.1 Xfce, GNOME, Plasma, and cwm builds. Successive changes refined first boot, graphical login and terminal tests, checkpoint selection, CPU and memory verification, and archive publication.
+- **November 28–29.** Added release screenshots and clarified VirtualBox storage, screen blanking, graphics controller selection, and paused boots.
+- **November 30.** Created development from `7e2a039`. Added this directive and file map. Began separate media preparation for HyprBSD, GhostBSD MATE, and NomadBSD Xfce. NomadBSD supplies its own FreeBSD 14.1 base.

@@ -1,0 +1,37 @@
+name: Build distribution desktops
+on:
+  push:
+    branches: [development]
+    paths:
+      - .github/workflows/distributions.yml
+      - editions/distributions/**
+  workflow_dispatch:
+    inputs:
+      edition:
+        type: choice
+        description: Distribution to build
+        options: [all, hyprbsd, ghostbsd, nomadbsd]
+        default: all
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        edition: ${{ fromJSON((inputs.edition == '' || inputs.edition == 'all') && '["hyprbsd","ghostbsd","nomadbsd"]' || format('["{0}"]', inputs.edition)) }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Fetch and identify upstream media
+        env:
+          EDITION: ${{ matrix.edition }}
+        run: |
+          python3 -u editions/distributions/media.py "$EDITION" "$RUNNER_TEMP/media"
+          file "$RUNNER_TEMP/media"
+          if [[ $EDITION != nomadbsd ]]; then
+            7z l -ba "$RUNNER_TEMP/media" | awk 'NR <= 35 || /([Ii]nstall|\.img|\.tar|\.txz|\.zst|\.uzip)/'
+          fi
