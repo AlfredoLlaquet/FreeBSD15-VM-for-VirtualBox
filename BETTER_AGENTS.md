@@ -1,4 +1,4 @@
-In this file, the assistant must maintain the change history, record the decisions made, keep an up-to-date map of all repository files explaining their purpose, explain the directives to be followed, and document how new decisions translate into new or updated directives and files.
+In this file, the assistant must maintain the change history, record the decisions made, keep an up-to-date map of all repository files explaining their purpose, explain the directives to be followed, and document how new decisions translate into new or updated directives and files. This documentation file can grow as much as convenience requires.
 
 # Maintaining the VirtualBox desktop collection
 
@@ -45,3 +45,4 @@ All paths are relative to the root. Each entry in a grouped row has its own purp
 - **November 30, GhostBSD boot.** The install reached the boot-code write. Set the dotted loader tunable directly in `loader.conf`, since `sysrc` accepts shell variable names.
 - **November 30, installer boot.** The HyprBSD ISO stores its El Torito loaders outside the file tree. Reuse the original 2,048-byte BIOS loader when mastering the temporary build CD. The final VDI uses the native installer’s EFI partition.
 - **November 30, local trial downloads.** Keep only the VDI inside the split download. Check its SHA-256 after extraction, type into the guest’s graphical terminal on two boots, record its session process and boot time, and stage each successful edition as a development prerelease.
+- **November 30, documentation directive.** Adopted Alfredo’s revised opening paragraph, including the sentence about the length of this record.
