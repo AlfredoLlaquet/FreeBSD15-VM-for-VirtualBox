@@ -28,8 +28,22 @@ def line(keyboard, text):
 
 def painted(path):
     with Image.open(path) as image:
-        colors = image.convert("RGB").resize((160, 120)).getcolors(20000)
-        return len(colors) > 128
+        pixels = image.convert("RGB").resize((160, 120), Image.Resampling.NEAREST)
+        colors = pixels.getcolors(20000)
+        return len(colors) > 128 and sum(count for count, rgb in colors if max(rgb) - min(rgb) > 24) > 190
+
+
+def capture(keyboard, destination):
+    # The monitor can temporarily have no framebuffer when Xorg changes modes.
+    for attempt in range(12):
+        try:
+            keyboard.screenshot(None, destination)
+            return
+        except subprocess.CalledProcessError as error:
+            if "TakeScreenShotToArray" not in (error.stderr or "") or attempt == 11:
+                raise
+            keyboard.check_running()
+            time.sleep(2)
 
 
 def screen_text(path):
@@ -64,7 +78,7 @@ def inspect_hyprland_console(keyboard, evidence, serial):
     while time.monotonic() < expires:
         keyboard.key("ctrl", "alt", "f2")
         time.sleep(3)
-        keyboard.screenshot(None, shot)
+        capture(keyboard, shot)
         if "login" in screen_text(shot).lower():
             break
         time.sleep(3)
@@ -102,7 +116,7 @@ def probe(keyboard, evidence, serial, edition, boot):
     last_login = 0
     while time.monotonic() < deadline:
         keyboard.check_running()
-        keyboard.screenshot(None, shot)
+        capture(keyboard, shot)
         if not painted(shot):
             time.sleep(6)
             continue
@@ -111,7 +125,7 @@ def probe(keyboard, evidence, serial, edition, boot):
             if "login:" in words:
                 break
             if any(word in words for word in ("desktop", "password", "log in", "sddm")):
-                keyboard.screenshot(None, evidence / "before-login.png")
+                capture(keyboard, evidence / "before-login.png")
                 line(keyboard, "OpenSesame")
                 time.sleep(9)
                 last_login = time.monotonic()
@@ -140,9 +154,9 @@ def probe(keyboard, evidence, serial, edition, boot):
                 raise RuntimeError("The guest has no verified IPv4 default route:\n" + info)
             if boot == 1:
                 shot.replace(evidence / "desktop.png")
-            keyboard.screenshot(None, evidence / f"terminal-{boot}.png")
+            capture(keyboard, evidence / f"terminal-{boot}.png")
             return info
-        keyboard.screenshot(None, evidence / f"attempt-{boot}.png")
+        capture(keyboard, evidence / f"attempt-{boot}.png")
         keyboard.key("esc")
         time.sleep(6)
     if hyprland:
