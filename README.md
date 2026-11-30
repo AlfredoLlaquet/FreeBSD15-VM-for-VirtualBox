@@ -1,6 +1,6 @@
 # FreeBSD desktops for VirtualBox
 
-Choose a desktop built on FreeBSD 15.1, or try GhostBSD with MATE or NomadBSD with Xfce. Each edition comes on its own installed virtual hard disk (VDI). Attach it to a new VirtualBox machine to start the desktop.
+Choose one of four desktops built on FreeBSD 15.1, or try the native desktop of GhostBSD, NomadBSD, or helloSystem. Each edition comes on its own installed virtual hard disk (VDI). Attach it to a new VirtualBox machine to start the desktop.
 
 **Companion project** · [OpenBSD 8 desktops for VirtualBox](https://github.com/AlfredoLlaquet/OpenBSD8-VM-for-VirtualBox)
 
@@ -8,7 +8,7 @@ Created and directed by **Alfredo Llaquet-Alsina**. Implemented by **ChatGPT**.
 
 ## Choose your desktop
 
-All six disks were tested in **VirtualBox 7.2.22**. The first four pair FreeBSD 15.1-RELEASE with one desktop. GhostBSD and NomadBSD use their own releases. Sizes shown for split downloads include every archive part.
+All seven disks were tested in **VirtualBox 7.2.22**. The first four pair FreeBSD 15.1-RELEASE with one desktop. GhostBSD, NomadBSD, and helloSystem use their own releases. Sizes shown for split downloads include every archive part.
 
 | Edition | What you get | Recommended RAM | Download |
 | --- | --- | ---: | --- |
@@ -19,18 +19,19 @@ All six disks were tested in **VirtualBox 7.2.22**. The first four pair FreeBSD 
 
 ### FreeBSD-based distributions
 
-The public release downloads are split into two parts. The single-file VDI downloads require GitHub sign-in and expire on December 30, 2026.
+All three editions have public 7-Zip archives. The helloSystem VDI can also be downloaded directly from its public release. The single-file GhostBSD and NomadBSD downloads require GitHub sign-in and expire on December 30, 2026.
 
 | Edition | What you get | Guest RAM | Download |
 | --- | --- | ---: | --- |
 | GhostBSD 26.3.R15.1p6 | The official MATE desktop with Caja and GhostBSD’s graphical update tools. | 8 GiB | [2 parts · 2.74 GB](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/releases/tag/development-ghostbsd-46395902428-1) · [single VDI · 3.63 GB](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/actions/runs/46395902428/artifacts/15369355417) |
 | NomadBSD 141R-20240711 | A persistent Xfce desktop with a writable data partition, based on FreeBSD 14.1. | 4 GiB | [2 parts · 3.09 GB](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/releases/tag/development-nomadbsd-46393633023-1) · [single VDI · 5.25 GB](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/actions/runs/46395026108/artifacts/15367271112) |
+| helloSystem 0.8.1 | A desktop with a global menu bar, Filer, and application bundles, based on FreeBSD 13.1. | 4 GiB | [single VDI · 1.82 GB](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/releases/download/development-hellosystem-46482003026-1/helloSystem-0.8.1-0H324-amd64.vdi) · [1 part · 1.11 GB](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/releases/tag/development-hellosystem-46482003026-1) |
 
 ## Set up VirtualBox
 
 You need VirtualBox on a 64-bit Intel or AMD computer. These are x86-64 guests. VirtualBox on an Apple silicon Mac or an ARM-based Windows computer requires a different guest architecture. **Host** means your normal computer. **Guest** means the system running inside the VM window.
 
-1. **Download one edition.** If you downloaded a single **`.vdi`**, keep it in a permanent folder and go straight to step 2. For a split archive, open the edition’s release page and expand **Assets**. Download every file ending in `.7z.001`, `.002`, and so on into one folder. Open the first part with 7-Zip or an archive manager that supports split 7z files, and extract once. GitHub’s **Source code** links contain the build scripts. The original four editions also include a `START-HERE.txt` guide. GhostBSD and NomadBSD each extract to a single file. Move the extracted `.vdi` to a permanent folder before you attach it.
+1. **Download one edition.** If you downloaded a single **`.vdi`**, keep it in a permanent folder and go straight to step 2. For an archive, open the edition’s release page and expand **Assets**. Download every file ending in `.7z.001`, `.002`, and so on into one folder. For helloSystem, `.7z.001` is the complete archive. Open the first part with 7-Zip or an archive manager that supports split 7z files, and extract once. GitHub’s **Source code** links contain the build scripts. The original four editions also include a `START-HERE.txt` guide. The GhostBSD, NomadBSD, and helloSystem archives each contain one VDI. Move the extracted `.vdi` to a permanent folder before you attach it.
 2. **Create the machine.** In VirtualBox Manager, click **New**, give the VM a name such as **FreeBSD Plasma**, and select **BSD → FreeBSD (64-bit)**. Leave **ISO Image** empty. Use the memory shown above. Set **1 processor** for KDE Plasma or NomadBSD. Give the other editions **2 processors**. In VirtualBox, 3, 4, 6, and 8 GiB are **3072, 4096, 6144, and 8192 MB**, respectively. Leave **UEFI** unchecked.
 
    If the wizard offers **Use an existing virtual hard disk file**, select that option, then browse to the `.vdi` file you downloaded or extracted in step 1 and choose it. This attaches the file as the new VM’s hard drive. It already contains the operating system and your chosen desktop. If the wizard skips this option, finish creating the VM and attach the disk in step 3.
@@ -47,7 +48,7 @@ You need VirtualBox on a 64-bit Intel or AMD computer. These are x86-64 guests. 
 
 5. **Save the settings.** Click **OK**. Your VM is now ready to start.
 6. **Start the VM.** In VirtualBox Manager, select the FreeBSD VM you just created and click **Start**.
-7. **Open your desktop.** GhostBSD opens MATE as `desktop`. NomadBSD opens Xfce as `nomad`. For the four original FreeBSD desktops, sign in as `desktop` using the password below and press **Enter**. Password fields can stay blank while you type. The initial keyboard layout is US English. [Sign in and change the passwords](#sign-in-and-change-the-passwords)
+7. **Open your desktop.** GhostBSD opens MATE as `desktop`. NomadBSD opens Xfce as `nomad`. helloSystem opens Filer and the menu bar as `desktop`. For the four original FreeBSD desktops, sign in as `desktop` using the password below and press **Enter**. Password fields can stay blank while you type. The initial keyboard layout is US English. [Sign in and change the passwords](#sign-in-and-change-the-passwords)
 
 ## Recommended desktop settings
 
@@ -59,7 +60,7 @@ Open **Settings → Power** and set **Screen Blank** to **Never**.
 
 | Account | Public initial password | Purpose |
 | --- | --- | --- |
-| `desktop` | `OpenSesame` | Everyday account for the four FreeBSD desktops and GhostBSD |
+| `desktop` | `OpenSesame` | Everyday account for the four FreeBSD desktops, GhostBSD, and helloSystem |
 | `nomad` | `OpenSesame` | Everyday account for NomadBSD |
 | `root` | `CheckOut_TheCrumbs.org` | System administration through `su -` |
 
@@ -127,6 +128,14 @@ NomadBSD `141R-20240711` runs FreeBSD `14.1-RELEASE-p2`. The extracted VDI initi
 
 ![NomadBSD with Xfce running in VirtualBox](docs/screenshots/nomadbsd.png)
 
+### helloSystem
+
+The menu bar at the top follows the active application. Open your home folder in **Filer**. On a PC keyboard, helloSystem uses **left Alt** for Command. In Filer, press **left Alt+T** to open QTerminal. You can also double-click **QTerminal** in the `/Applications/Utilities` folder. [helloSystem user guide](https://hellosystem.github.io/docs/user/getting-started.html)
+
+Build `0H324` of helloSystem `0.8.1` uses FreeBSD `13.1-RELEASE`. Upstream support for FreeBSD 13.1 ended July 31, 2023. The VDI initially occupies **1.82 GB** on the host and can grow to **48 GiB**. The desktop and reboot were tested with **4 GiB** and **2 processors**. [Release files](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/releases/tag/development-hellosystem-46482003026-1) · [VirtualBox verification](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/actions/runs/46482003026/job/142075460857) · [FreeBSD release support](https://www.freebsd.org/security/unsupported/)
+
+![helloSystem with Filer and the global menu bar running in VirtualBox](docs/screenshots/hellosystem.png)
+
 ### Shut down or troubleshoot
 
 Use the desktop’s power menu when available. From any edition, run `su -` in a terminal, enter the root password, then run `shutdown -p now`. Wait until VirtualBox reports **Powered Off** before copying a disk. Your next start retains your files and settings.
@@ -176,9 +185,9 @@ The verifier then opens an xterm in the live graphical session. On GNOME and Pla
 
 The full test also authenticates through `su`, checks the address on `em0` and its default route, and fetches FreeBSD’s checksum list over HTTPS. Finally it requests a reboot, waits for a different `kern.boottime`, and checks for the greeter a second time. The cwm edition gets two extra exercises. Its keyboard shortcuts must open and close the file manager, and the desktop password must successfully unlock the screen. The release screenshots and `verification.txt` record different parts of this journey. [Example Plasma test report](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/releases/download/freebsd-15.1-plasma-46053271573-1/verification.txt)
 
-### Two distributions, two starting disks
+### How the three distributions supply their desktops
 
-GhostBSD supplies its own package repositories and update tools along with the MATE desktop. NomadBSD organizes its desktop and its space for personal files around a portable disk. To preserve those choices, each build starts with the named project’s amd64 release. The downloader checks the complete upstream file against a pinned SHA-256 before the first guest command runs. [Media and digests](editions/distributions/media.py)
+GhostBSD supplies its own package repositories and update tools along with the MATE desktop. NomadBSD organizes its desktop and its space for personal files around a portable disk. helloSystem packages Filer, its menu bar, and its window manager with its own installer. To preserve those choices, each build starts with the named project’s amd64 release. The downloader checks the complete upstream file against a pinned SHA-256 before the first guest command runs. [Media and digests](editions/distributions/media.py)
 
 #### GhostBSD and the ZFS snapshot
 
@@ -191,6 +200,14 @@ The snapshot contains a live-media account and installer settings. The builder r
 NomadBSD supplies a raw disk image compressed with LZMA. The build checks both published digests, one for the download and one for the decompressed image. It copies those sectors into a writable build disk, compares them, then increases the disk’s virtual capacity to 48 GiB. Changing that capacity **before setup** matters. NomadBSD’s first-run program creates its writable data partition from the space it finds after the original partitions. [NomadBSD’s VirtualBox instructions](https://nomadbsd.org/handbook/handbook.html) · [Image conversion](editions/distributions/build.py)
 
 The helper places a one-time script on the writable `nomadroot` filesystem. NomadBSD itself boots and runs the backend used by its setup wizard. The installer mounted `/dev/label/nomaddata` on `/data`. The backend fills the home directory with Xfce’s defaults and configures the keyboard and login. The script removes itself before powering off. In the running guest, `df -h / /data` shows why free space on the 3.9 GiB system partition can look scarce while the larger data partition still has room for your files. [NomadBSD build settings](editions/distributions/nomadbsd.sh) · [Upstream setup backend at this release](https://github.com/nomadbsd/NomadBSD/tree/20240711/src/nomadbsd-setup-gui/backend)
+
+#### helloSystem and the live installer
+
+The stable 0.8.1 ISO contains both a bootable live system and the files for an installed one. The project publishes an MD5 for build `0H324`. After matching it to the download, we recorded its SHA-256 so the builder can check the same file on every run. The builder enables helloSystem’s own startup hook in a temporary copy of the ISO. A small virtual USB stick supplies settings for `furybsd-install`, the program behind **Install helloSystem**. This runs inside the release’s own FreeBSD 13.1 guest. [Upstream release](https://github.com/helloSystem/ISO/releases/tag/r0.8.1) · [Upstream installer](https://github.com/helloSystem/ISO/blob/r0.8.1/overlays/uzip/furybsd-live-settings/files/usr/local/bin/furybsd-install) · [Build settings](editions/distributions/hellosystem.sh)
+
+The installer creates a GUID partition table, installs the BIOS and EFI boot files, and copies the files from the read-only live filesystem into a ZFS boot environment on the blank 48 GiB disk. It creates the `desktop` account from helloSystem’s own defaults. The build enables SLiM for automatic login, selects US English and UTC, and leaves incoming SSH disabled. VirtualBox then starts a copy of the exported VDI with legacy BIOS and the optical drive empty. On both boots, `df -h /` in the graphical terminal reported `zroot/ROOT/default` mounted on `/`, with 1.6G used and 44G available. Both times, `desktop` owned `Filer`, `Menu`, and `kwin_x11`, and the guest had a route through the NAT gateway. [Disk installation](editions/distributions/build.py) · [Two-boot test](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/actions/runs/46482003026/job/142075460857)
+
+A visible wallpaper was an incomplete test of this desktop. Filer could draw it even when the release’s LLVM graphics code stopped KWin before the menu bar appeared. The VDI turns off KWin’s X11 compositing for this account. KWin still manages the windows. In Filer, **left Alt+T** invokes **Tool → Open Terminal**, which opens the bundled QTerminal. The VirtualBox test types into that window on both boots. [Filer’s command](https://github.com/helloSystem/Filer/blob/d770f467b441956d2a79f0a1e8debc52f71b9a91/src/main-win.ui#L700-L706) · [Guest checks](editions/distributions/verify.py)
 
 ### How a 5.39 GB download becomes a 48 GiB disk
 
@@ -250,7 +267,7 @@ Each numbered 7-Zip volume has an entry in `SHA256SUMS-downloads.txt`. Download 
 
 For the four original FreeBSD editions, the maintainer can trace the same steps in reverse from a release to its inputs. **Prepare desktop packages** keeps a powered-off checkpoint for two days. The release workflow accepts a preparation run ID or finds the newest available checkpoint for the selected edition on `main`. After the VirtualBox test it checks the original VDI hash again, creates volumes of at most 1,800 MiB, tests the archive, and hashes the VDI streamed out of it. Finally it compares every uploaded asset’s size and SHA-256 with the local file before making the release public. The report establishes what happened to one particular disk. Its checksum lets a reader establish that the very same disk arrived. [Preparation workflow](.github/workflows/prepare.yml) · [Packaging](editions/package.sh) · [Publication](editions/publish.sh)
 
-For the distribution editions, the release notes list the SHA-256 of every part and of the extracted VDI. Their split archives contain only the disk. The verification run extracts the archive, checks the VDI hash, and starts a separate copy in VirtualBox. In a graphical terminal, it records the signed-in account, the pseudo-terminal, the desktop process, the FreeBSD version, the default gateway, and the boot time. It repeats the check after reboot. A second boot time distinguishes an actual restart from a terminal that has simply stayed open. The prerelease is published after its uploaded parts match the recorded sizes and digests. A successful verification also offers a single-file VDI for 30 days. GitHub requires sign-in for that trial download. The public release parts remain available afterward. [VirtualBox checks](editions/distributions/verify.py) · [Publication](editions/distributions/publish.sh)
+For the distribution editions, the release notes list the SHA-256 of every part and of the extracted VDI. Each archive contains only its edition’s disk. The verification run extracts the archive, checks the VDI hash, and starts a separate copy in VirtualBox. In a graphical terminal, it records the signed-in account, the pseudo-terminal, the desktop process, the FreeBSD version, the default gateway, and the boot time. It repeats the check after reboot. A second boot time distinguishes an actual restart from a terminal that has simply stayed open. The prerelease is published after its uploaded parts match the recorded sizes and digests. Each verification also offers a single-file VDI for 30 days with GitHub sign-in. The public release archives remain available afterward. At 1,818,427,904 bytes, the helloSystem VDI also fits within GitHub’s 2 GiB limit per release asset, so its public release includes the disk itself. [VirtualBox checks](editions/distributions/verify.py) · [Publication](editions/distributions/publish.sh)
 
 ## License
 
