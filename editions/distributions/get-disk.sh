@@ -8,11 +8,19 @@ name=disk-${EDITION:?}
 id=${SOURCE_RUN:-}
 if [[ -z $id ]]; then
   runs=$(gh api --method GET "repos/$repo/actions/runs" -f branch="$branch" -F per_page=100)
-  id=$(jq -er --arg edition "$EDITION" '
-    [.workflow_runs[] | select(.path == ".github/workflows/distributions.yml") |
-     select(.head_commit.message // "" | contains("[verify disks]") | not) |
-     select((.head_commit.message // "" | test("\\[(hyprbsd|ghostbsd|nomadbsd)\\]") | not) or
-            (.head_commit.message // "" | contains("[" + $edition + "]")))] | first.id' <<< "$runs")
+  candidates=$(jq -r '.workflow_runs[] |
+    select(.path == ".github/workflows/distributions.yml" and .conclusion != "skipped") | .id' <<< "$runs")
+  for candidate in $candidates; do
+    jobs=$(gh api "repos/$repo/actions/runs/$candidate/jobs")
+    if jq -e --arg name "prepare ($EDITION)" 'any(.jobs[]; .name == $name and .conclusion != "skipped")' <<< "$jobs" >/dev/null; then
+      id=$candidate
+      break
+    fi
+  done
+  if [[ -z $id ]]; then
+    echo "No installation run for $EDITION on $branch." >&2
+    exit 1
+  fi
 fi
 [[ $id =~ ^[0-9]+$ ]]
 run=$(gh api "repos/$repo/actions/runs/$id")

@@ -7,8 +7,6 @@ import sys
 GHOST = "GhostBSD-26.3.R15.1p6.iso"
 NOMAD = "nomadbsd-141R-20240711.amd64.ufs.img.lzma"
 SOURCES = {
-    "hyprbsd": ("337bcfd66c174bb2281afa767317fc9950a1db2821ff9f157a3a6841cd1058c4",
-                ["https://download.hyprbsd.org/hyprbsd-15.1-RELEASE.iso"]),
     "ghostbsd": ("2d1b46e7d0d9339ef04d2ee386783a2431f43eecb873b8f11b7109a43c577f7f",
                  [f"https://{host}/releases/amd64/26.3.R15.1p6/{GHOST}" for host in
                   ("download.ghostbsd.org", "download.fr.ghostbsd.org", "download.bg.ghostbsd.org")]),

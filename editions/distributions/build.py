@@ -19,19 +19,18 @@ def check_digest(path, digest):
     run("sha256sum", "-c", "-", input=f"{digest}  {path}\n", text=True)
 
 
-def emulated_boot(system, work, log_name, *, second_disk=None, media=None, seed=None, install_cd=False):
+def emulated_boot(system, work, log_name, *, second_disk=None, media=None, seed=None):
     args = ["qemu-system-x86_64", "-machine", "pc,accel=kvm:tcg", "-cpu", "max", "-smp", "2",
             "-m", "6144", "-display", "none", "-vga", "std", "-monitor", "none", "-no-reboot",
             "-nic", "user,model=e1000", "-device", "ich9-ahci,id=sata",
             "-drive", f"if=none,id=os,file={system},format=qcow2",
-            "-device", ("ide-hd,bus=sata.0,drive=os,serial=VMTargetDisk" if install_cd else
-                        "ide-hd,bus=sata.0,drive=os,bootindex=1"), "-serial", "stdio"]
+            "-device", "ide-hd,bus=sata.0,drive=os,bootindex=1", "-serial", "stdio"]
     if second_disk:
         args += ["-drive", f"if=none,id=target,file={second_disk},format=qcow2",
                  "-device", "ide-hd,bus=sata.1,drive=target,serial=VMTargetDisk"]
     if media:
         args += ["-drive", f"if=none,id=media,file={media},format=raw,media=cdrom,readonly=on",
-                 "-device", "ide-cd,bus=sata.2,drive=media" + (",bootindex=1" if install_cd else "")]
+                 "-device", "ide-cd,bus=sata.2,drive=media"]
     if seed:
         args += ["-drive", f"if=none,id=seed,file={seed},format=raw,media=cdrom,readonly=on",
                  "-device", "ide-cd,bus=ide.1,drive=seed"]
@@ -95,23 +94,7 @@ def main():
         run("qemu-img", "resize", target, "48G")
     else:
         run("qemu-img", "create", "-f", "qcow2", target, "48G")
-    if edition == "hyprbsd":
-        # FreeBSD makefs stores its El Torito image outside the ISO file tree.
-        # Register the original BIOS loader explicitly on our temporary CD.
-        installer = work / "installer.iso"
-        cdboot = work / "cdboot.img"
-        with cdboot.open("xb") as bootcode:
-            run("7z", "x", "-so", media, "[BOOT]/1-Boot-NoEmul.img", stdout=bootcode)
-        if cdboot.stat().st_size != 2048:
-            raise ValueError("Unexpected HyprBSD BIOS boot-image size")
-        run("xorriso", "-indev", media, "-outdev", installer, "-boot_image", "any", "discard",
-            "-map", cdboot, "/boot/vm-cdboot", "-boot_image", "any", "bin_path=/boot/vm-cdboot",
-            "-boot_image", "any", "load_size=2048", "-map", HERE / "hyprbsd.sh", "/etc/rc.local",
-            "-chmod", "0755", "/etc/rc.local", "--")
-        emulated_boot(target, work, "install", media=installer, install_cd=True)
-        installer.unlink()
-    else:
-        install_with_helper(edition, media, work, target)
+    install_with_helper(edition, media, work, target)
     if edition == "nomadbsd":
         emulated_boot(target, work, "first-boot")
     run("qemu-img", "check", "-q", target)

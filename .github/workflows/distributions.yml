@@ -6,7 +6,6 @@ on:
       - .github/workflows/distributions.yml
       - editions/distributions/build.py
       - editions/distributions/media.py
-      - editions/distributions/hyprbsd.sh
       - editions/distributions/ghostbsd.sh
       - editions/distributions/nomadbsd.sh
   workflow_dispatch:
@@ -14,7 +13,7 @@ on:
       edition:
         type: choice
         description: Distribution to build
-        options: [all, hyprbsd, ghostbsd, nomadbsd]
+        options: [all, ghostbsd, nomadbsd]
         default: all
 permissions:
   contents: read
@@ -28,16 +27,13 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        edition: ${{ fromJSON(contains(github.event.head_commit.message, '[hyprbsd]') && '["hyprbsd"]' || contains(github.event.head_commit.message, '[ghostbsd]') && '["ghostbsd"]' || contains(github.event.head_commit.message, '[nomadbsd]') && '["nomadbsd"]' || (inputs.edition == '' || inputs.edition == 'all') && '["hyprbsd","ghostbsd","nomadbsd"]' || format('["{0}"]', inputs.edition)) }}
+        edition: ${{ fromJSON(contains(github.event.head_commit.message, '[ghostbsd]') && '["ghostbsd"]' || contains(github.event.head_commit.message, '[nomadbsd]') && '["nomadbsd"]' || (inputs.edition == '' || inputs.edition == 'all') && '["ghostbsd","nomadbsd"]' || format('["{0}"]', inputs.edition)) }}
     steps:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
       - name: Prepare the build host
         run: bash editions/host.sh
-      - name: Install the CD mastering tool
-        if: matrix.edition == 'hyprbsd'
-        run: sudo apt-get install -y --no-install-recommends xorriso
       - name: Fetch and identify upstream media
         run: |
           python3 -u editions/distributions/media.py "$EDITION" "$RUNNER_TEMP/media"
@@ -48,7 +44,6 @@ jobs:
       - name: Install and compare the standalone disk
         run: |
           case "$EDITION" in
-            hyprbsd) name=HyprBSD-15.1-RELEASE-amd64 ;;
             ghostbsd) name=GhostBSD-26.3.R15.1p6-MATE-amd64 ;;
             nomadbsd) name=NomadBSD-141R-20240711-Xfce-amd64 ;;
           esac

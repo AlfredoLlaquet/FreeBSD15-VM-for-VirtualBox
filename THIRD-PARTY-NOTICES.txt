@@ -4,5 +4,10 @@ fonts, desktop environments, and other applications retain their individual
 licenses and copyright notices. Their installed notices are preserved.
 
 This is an independent project directed by Alfredo Llaquet-Alsina. It is not
-an official FreeBSD, GNOME, KDE, Xfce, or Oracle VirtualBox release.
+an official release of FreeBSD, GhostBSD, NomadBSD, GNOME, KDE,
+Xfce, or Oracle VirtualBox.
 FreeBSD licensing: https://www.freebsd.org/copyright/
+
+Distribution projects and their original software notices:
+GhostBSD: https://github.com/ghostbsd/ghostbsd-build/blob/master/LICENSE
+NomadBSD: https://github.com/nomadbsd/NomadBSD/blob/20240711/LICENSE

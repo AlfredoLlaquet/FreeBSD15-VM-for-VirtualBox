@@ -23,12 +23,23 @@ notes="$RUNNER_TEMP/notes.md"
   echo
   echo "[Installation run](https://github.com/$GITHUB_REPOSITORY/actions/runs/$PREPARE_RUN) · [VirtualBox verification](https://github.com/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID)"
 } > "$notes"
-gh release create "$tag" --draft --prerelease --target "$GITHUB_SHA" --title "$name for VirtualBox" --notes-file "$notes" "${parts[@]}"
+# A separate local trial of the same bytes can reuse their public prerelease.
+previous=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=50" |
+  jq -sr --arg prefix "development-$EDITION-" --arg vdi "$(cat VDI.sha256)" '
+    [.[][] | select(.prerelease and (.draft | not) and (.tag_name | startswith($prefix))) |
+     select(((.body // "") | split("\n") | index($vdi)) != null)] | first.tag_name // empty')
+if [[ -n $previous ]]; then
+  tag=$previous
+else
+  gh release create "$tag" --draft --prerelease --target "$GITHUB_SHA" --title "$name for VirtualBox" --notes-file "$notes" "${parts[@]}"
+fi
 rid=$(gh release view "$tag" --json databaseId --jq .databaseId)
 gh api --paginate "repos/$GITHUB_REPOSITORY/releases/$rid/assets" --jq '.[] | [.name,.size,.digest] | @tsv' | sort > "$RUNNER_TEMP/uploaded.tsv"
 for part in "${parts[@]}"; do
   printf '%s\t%s\tsha256:%s\n' "$part" "$(stat -c %s "$part")" "$(sha256sum "$part" | cut -d' ' -f1)"
 done | sort > "$RUNNER_TEMP/expected.tsv"
 diff -u "$RUNNER_TEMP/expected.tsv" "$RUNNER_TEMP/uploaded.tsv"
-gh release edit "$tag" --draft=false --prerelease --latest=false
+if [[ -z $previous ]]; then
+  gh release edit "$tag" --draft=false --prerelease --latest=false
+fi
 gh release view "$tag" --json url --jq .url

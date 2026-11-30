@@ -8,7 +8,7 @@ on:
     inputs:
       edition:
         type: choice
-        options: [all, hyprbsd, ghostbsd, nomadbsd]
+        options: [all, ghostbsd, nomadbsd]
         default: all
       source_run:
         type: string
@@ -31,7 +31,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        edition: ${{ fromJSON(contains(github.event.head_commit.message, '[hyprbsd]') && '["hyprbsd"]' || contains(github.event.head_commit.message, '[ghostbsd]') && '["ghostbsd"]' || contains(github.event.head_commit.message, '[nomadbsd]') && '["nomadbsd"]' || (inputs.edition == '' || inputs.edition == 'all') && '["hyprbsd","ghostbsd","nomadbsd"]' || format('["{0}"]', inputs.edition)) }}
+        edition: ${{ fromJSON(contains(github.event.head_commit.message, '[ghostbsd]') && '["ghostbsd"]' || contains(github.event.head_commit.message, '[nomadbsd]') && '["nomadbsd"]' || (inputs.edition == '' || inputs.edition == 'all') && '["ghostbsd","nomadbsd"]' || format('["{0}"]', inputs.edition)) }}
     env:
       EDITION: ${{ matrix.edition }}
       SOURCE_RUN: ${{ inputs.source_run }}
@@ -60,6 +60,18 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: bash editions/distributions/publish.sh
+      - name: Make the verified VDI available as a single download
+        id: trial
+        uses: actions/upload-artifact@v7
+        with:
+          path: ${{ env.DISK }}
+          archive: false
+          if-no-files-found: error
+          retention-days: 30
+      - name: Match the direct download to the verified disk
+        env:
+          UPLOADED_DIGEST: ${{ steps.trial.outputs.artifact-digest }}
+        run: test "${UPLOADED_DIGEST#sha256:}" = "$(cut -d' ' -f1 "$RUNNER_TEMP/archive/VDI.sha256")"
       - name: Save the monitor screenshots and verification record
         if: always()
         uses: actions/upload-artifact@v7
