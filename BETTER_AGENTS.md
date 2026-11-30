@@ -38,3 +38,4 @@ All paths are relative to the root. Each entry in a grouped row has its own purp
 - **November 28–29.** Added release screenshots and clarified VirtualBox storage, screen blanking, graphics controller selection, and paused boots.
 - **November 30.** Created development from `7e2a039`. Added this directive and file map. Began separate media preparation for HyprBSD, GhostBSD MATE, and NomadBSD Xfce. NomadBSD supplies its own FreeBSD 14.1 base.
 - **November 30, disk construction.** Pin the upstream release media and the existing FreeBSD helper by SHA-256. Use a separate target disk for installation. Check the exported sectors and verify the VDI recovered from its archive.
+- **November 30, HyprBSD.** The direct installer ISO matched the pinned checksum. The preparation log records the installation stages and supported settings shipped on the selected medium.

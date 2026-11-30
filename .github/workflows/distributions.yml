@@ -23,7 +23,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        edition: ${{ fromJSON((inputs.edition == '' || inputs.edition == 'all') && '["hyprbsd","ghostbsd","nomadbsd"]' || format('["{0}"]', inputs.edition)) }}
+        edition: ${{ fromJSON(contains(github.event.head_commit.message, '[hyprbsd]') && '["hyprbsd"]' || contains(github.event.head_commit.message, '[ghostbsd]') && '["ghostbsd"]' || contains(github.event.head_commit.message, '[nomadbsd]') && '["nomadbsd"]' || (inputs.edition == '' || inputs.edition == 'all') && '["hyprbsd","ghostbsd","nomadbsd"]' || format('["{0}"]', inputs.edition)) }}
     steps:
       - uses: actions/checkout@v6
         with:
@@ -36,6 +36,13 @@ jobs:
           file "$RUNNER_TEMP/media"
           if [[ $EDITION != nomadbsd ]]; then
             7z l -ba "$RUNNER_TEMP/media" | awk 'NR <= 35 || /([Ii]nstall|\.img|\.tar|\.txz|\.zst|\.uzip)/'
+          fi
+          if [[ $EDITION == hyprbsd ]]; then
+            mkdir "$RUNNER_TEMP/installer-reference"
+            cd "$RUNNER_TEMP/installer-reference"
+            7z e -y "$RUNNER_TEMP/media" 'usr/local/share/hyprbsd/install.conf.sample' 'usr/local/libexec/hyprbsd/install' 'usr/local/libexec/hyprbsd/install-*' >/dev/null
+            cat install.conf.sample install install-disk install-base install-system install-users install-boot install-finish
+            7z l -ba "$RUNNER_TEMP/media" | awk '/[.]pkg$/ && /virtio|vmwgfx|drm-kmod|hyprland|aquamarine|wayland|weston|sway|cage/ { print $NF }'
           fi
       - name: Install and compare the standalone disk
         run: |
