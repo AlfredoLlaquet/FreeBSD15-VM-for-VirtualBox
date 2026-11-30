@@ -42,3 +42,4 @@ All paths are relative to the root. Each entry in a grouped row has its own purp
 - **November 30, HyprBSD.** The direct installer ISO matched the pinned checksum. The preparation log records the installation stages and supported settings shipped on the selected medium.
 - **November 30, HyprBSD installation.** Use the installer and offline package snapshot from the verified upstream ISO. Select the new disk by its build-time serial number and retain the upstream EFI boot layout.
 - **November 30, GhostBSD boot.** The install reached the boot-code write. Set the dotted loader tunable directly in `loader.conf`, since `sysrc` accepts shell variable names.
+- **November 30, installer boot.** The HyprBSD ISO stores its El Torito loaders outside the file tree. Reuse the original 2,048-byte BIOS loader when mastering the temporary build CD. The final VDI uses the native installer’s EFI partition.

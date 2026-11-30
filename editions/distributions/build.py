@@ -96,11 +96,18 @@ def main():
     else:
         run("qemu-img", "create", "-f", "qcow2", target, "48G")
     if edition == "hyprbsd":
-        # Keep the upstream BIOS and EFI boot images. The temporary CD runs the
-        # distribution's own installer with the serial number of our blank disk.
+        # FreeBSD makefs stores its El Torito image outside the ISO file tree.
+        # Register the original BIOS loader explicitly on our temporary CD.
         installer = work / "installer.iso"
-        run("xorriso", "-indev", media, "-outdev", installer, "-boot_image", "any", "replay",
-            "-map", HERE / "hyprbsd.sh", "/etc/rc.local", "-chmod", "0755", "/etc/rc.local", "--")
+        cdboot = work / "cdboot.img"
+        with cdboot.open("xb") as bootcode:
+            run("7z", "x", "-so", media, "[BOOT]/1-Boot-NoEmul.img", stdout=bootcode)
+        if cdboot.stat().st_size != 2048:
+            raise ValueError("Unexpected HyprBSD BIOS boot-image size")
+        run("xorriso", "-indev", media, "-outdev", installer, "-boot_image", "any", "discard",
+            "-map", cdboot, "/boot/vm-cdboot", "-boot_image", "any", "bin_path=/boot/vm-cdboot",
+            "-boot_image", "any", "load_size=2048", "-map", HERE / "hyprbsd.sh", "/etc/rc.local",
+            "-chmod", "0755", "/etc/rc.local", "--")
         emulated_boot(target, work, "install", media=installer, install_cd=True)
         installer.unlink()
     else:
