@@ -1,6 +1,5 @@
 """Install the upstream distribution into a fresh 48 GiB disk and export a standalone VDI."""
 from pathlib import Path
-import os
 import subprocess
 import sys
 import time
@@ -20,18 +19,19 @@ def check_digest(path, digest):
     run("sha256sum", "-c", "-", input=f"{digest}  {path}\n", text=True)
 
 
-def emulated_boot(system, work, log_name, *, second_disk=None, media=None, seed=None):
+def emulated_boot(system, work, log_name, *, second_disk=None, media=None, seed=None, install_cd=False):
     args = ["qemu-system-x86_64", "-machine", "pc,accel=kvm:tcg", "-cpu", "max", "-smp", "2",
             "-m", "6144", "-display", "none", "-vga", "std", "-monitor", "none", "-no-reboot",
             "-nic", "user,model=e1000", "-device", "ich9-ahci,id=sata",
             "-drive", f"if=none,id=os,file={system},format=qcow2",
-            "-device", "ide-hd,bus=sata.0,drive=os,bootindex=1", "-serial", "stdio"]
+            "-device", ("ide-hd,bus=sata.0,drive=os,serial=VMTargetDisk" if install_cd else
+                        "ide-hd,bus=sata.0,drive=os,bootindex=1"), "-serial", "stdio"]
     if second_disk:
         args += ["-drive", f"if=none,id=target,file={second_disk},format=qcow2",
                  "-device", "ide-hd,bus=sata.1,drive=target,serial=VMTargetDisk"]
     if media:
         args += ["-drive", f"if=none,id=media,file={media},format=raw,media=cdrom,readonly=on",
-                 "-device", "ide-cd,bus=sata.2,drive=media"]
+                 "-device", "ide-cd,bus=sata.2,drive=media" + (",bootindex=1" if install_cd else "")]
     if seed:
         args += ["-drive", f"if=none,id=seed,file={seed},format=raw,media=cdrom,readonly=on",
                  "-device", "ide-cd,bus=ide.1,drive=seed"]
@@ -54,25 +54,7 @@ def emulated_boot(system, work, log_name, *, second_disk=None, media=None, seed=
         raise RuntimeError(f"Guest did not finish {log_name} successfully")
 
 
-def main():
-    edition, media_path, out_path = sys.argv[1:]
-    media, out = Path(media_path).resolve(strict=True), Path(out_path).resolve()
-    work = out.parent / "installation"
-    work.mkdir()
-    target = work / "target.qcow2"
-    if out.exists():
-        raise FileExistsError(out)
-    if edition == "nomadbsd":
-        raw = work / "upstream.img"
-        with raw.open("xb") as stream:
-            run("xz", "--format=lzma", "-dc", media, stdout=stream)
-        check_digest(raw, NOMAD_RAW)
-        run("qemu-img", "convert", "-f", "raw", "-O", "qcow2", raw, target)
-        run("qemu-img", "compare", "-f", "raw", "-F", "qcow2", raw, target)
-        raw.unlink()
-        run("qemu-img", "resize", target, "48G")
-    else:
-        run("qemu-img", "create", "-f", "qcow2", target, "48G")
+def install_with_helper(edition, media, work, target):
     script = (HERE / f"{edition}.sh").read_text()
     cloud = work / IMAGE
     run("curl", "-fsSL", "--retry", "3", "--proto", "=https", "--proto-redir", "=https",
@@ -92,6 +74,37 @@ def main():
     emulated_boot(helper, work, "install", second_disk=target,
                   media=None if edition == "nomadbsd" else media, seed=iso)
     helper.unlink()
+
+
+def main():
+    edition, media_path, out_path = sys.argv[1:]
+    media, out = Path(media_path).resolve(strict=True), Path(out_path).resolve()
+    work = out.parent / "installation"
+    work.mkdir()
+    target = work / "target.qcow2"
+    if out.exists():
+        raise FileExistsError(out)
+    if edition == "nomadbsd":
+        raw = work / "upstream.img"
+        with raw.open("xb") as stream:
+            run("xz", "--format=lzma", "-dc", media, stdout=stream)
+        check_digest(raw, NOMAD_RAW)
+        run("qemu-img", "convert", "-f", "raw", "-O", "qcow2", raw, target)
+        run("qemu-img", "compare", "-f", "raw", "-F", "qcow2", raw, target)
+        raw.unlink()
+        run("qemu-img", "resize", target, "48G")
+    else:
+        run("qemu-img", "create", "-f", "qcow2", target, "48G")
+    if edition == "hyprbsd":
+        # Keep the upstream BIOS and EFI boot images. The temporary CD runs the
+        # distribution's own installer with the serial number of our blank disk.
+        installer = work / "installer.iso"
+        run("xorriso", "-indev", media, "-outdev", installer, "-boot_image", "any", "replay",
+            "-map", HERE / "hyprbsd.sh", "/etc/rc.local", "-chmod", "0755", "/etc/rc.local", "--")
+        emulated_boot(target, work, "install", media=installer, install_cd=True)
+        installer.unlink()
+    else:
+        install_with_helper(edition, media, work, target)
     if edition == "nomadbsd":
         emulated_boot(target, work, "first-boot")
     run("qemu-img", "check", "-q", target)

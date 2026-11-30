@@ -30,19 +30,15 @@ jobs:
           persist-credentials: false
       - name: Prepare the build host
         run: bash editions/host.sh
+      - name: Install the CD mastering tool
+        if: matrix.edition == 'hyprbsd'
+        run: sudo apt-get install -y --no-install-recommends xorriso
       - name: Fetch and identify upstream media
         run: |
           python3 -u editions/distributions/media.py "$EDITION" "$RUNNER_TEMP/media"
           file "$RUNNER_TEMP/media"
           if [[ $EDITION != nomadbsd ]]; then
             7z l -ba "$RUNNER_TEMP/media" | awk 'NR <= 35 || /([Ii]nstall|\.img|\.tar|\.txz|\.zst|\.uzip)/'
-          fi
-          if [[ $EDITION == hyprbsd ]]; then
-            mkdir "$RUNNER_TEMP/installer-reference"
-            cd "$RUNNER_TEMP/installer-reference"
-            7z e -y "$RUNNER_TEMP/media" 'usr/local/share/hyprbsd/install.conf.sample' 'usr/local/libexec/hyprbsd/install' 'usr/local/libexec/hyprbsd/install-*' >/dev/null
-            cat install.conf.sample install install-disk install-base install-system install-users install-boot install-finish
-            7z l -ba "$RUNNER_TEMP/media" | awk '/[.]pkg$/ && /virtio|vmwgfx|drm-kmod|hyprland|aquamarine|wayland|weston|sway|cage/ { print $NF }'
           fi
       - name: Install and compare the standalone disk
         run: |
