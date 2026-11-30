@@ -1,9 +1,8 @@
-"""Boot an archived disk twice in VirtualBox and exercise its native graphical terminal."""
+"""Exercise the extracted VDI with the same disk, display, and keyboard as a local VM."""
 from pathlib import Path
 import os
 import re
 import secrets
-import shlex
 import subprocess
 import sys
 import tempfile
@@ -33,52 +32,121 @@ def painted(path):
         return len(colors) > 128
 
 
+def screen_text(path):
+    return subprocess.run(["tesseract", str(path), "stdout", "--psm", "11"],
+                          stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+                          text=True, check=True).stdout
+
+
+def report(keyboard, serial, commands):
+    token = secrets.token_hex(6)
+    path = f"/tmp/vdi-{token}"
+    line(keyboard, f"echo BEGIN-{token} > {path}")
+    for command in commands:
+        line(keyboard, "{ " + command + f"; }} >> {path} 2>&1")
+    line(keyboard, f"echo END-{token} >> {path}")
+    line(keyboard, f"su root -c 'cat {path} > /dev/cuau0'")
+    time.sleep(2)
+    line(keyboard, "CheckOut_TheCrumbs.org")
+    for _ in range(6):
+        data = serial.read_text(errors="replace").replace("\r", "") if serial.exists() else ""
+        match = re.search(rf"BEGIN-{token}\n(.*?)\nEND-{token}", data, re.S)
+        if match:
+            return match.group(1)
+        time.sleep(1)
+    return ""
+
+
+def inspect_hyprland_console(keyboard, evidence, serial):
+    """Keep evidence of an installed system whose native session did not open."""
+    shot = evidence / "console.png"
+    expires = time.monotonic() + 100
+    while time.monotonic() < expires:
+        keyboard.key("ctrl", "alt", "f2")
+        time.sleep(3)
+        keyboard.screenshot(None, shot)
+        if "login" in screen_text(shot).lower():
+            break
+        time.sleep(3)
+    else:
+        raise RuntimeError("Could not identify a HyprBSD virtual console. See the monitor screenshots.")
+    line(keyboard, "desktop")
+    time.sleep(1)
+    line(keyboard, "OpenSesame")
+    time.sleep(2)
+    line(keyboard, "/bin/sh")
+    # Run a compositor attempt as the regular user on a real VT, using the installed packages.
+    line(keyboard, 'export XDG_RUNTIME_DIR=${XDG_RUNTIME_DIR:-$(mktemp -d /tmp/hypr-test.XXXXXX)}')
+    line(keyboard, "ulimit -c 0")
+    line(keyboard, "timeout 14 /usr/local/bin/Hyprland >/tmp/hypr-native.log 2>&1")
+    time.sleep(16)
+    info = report(keyboard, serial, [
+        "id -un; tty; freebsd-version -u; pkg info -e hyprland && pkg query '%n-%v' hyprland; command -v hyprbsd",
+        "ls -ld /dev/dri /dev/dri/*; pciconf -lv | grep -A4 '^vgapci'; ls /usr/local/share/wayland-sessions",
+        "pgrep -laf 'sddm|Hyprland|Xorg'; tail -25 /tmp/hypr-native.log",
+        "tail -16 /var/log/sddm.log; /sbin/route -n get default",
+    ])
+    (evidence / "console.txt").write_text(info + "\n")
+    print(info, flush=True)
+    if not re.match(r"desktop\n/dev/ttyv[0-9a-f]+\n15\.1-RELEASE", info):
+        raise RuntimeError("Could not verify the HyprBSD console login. See the test copy's monitor and serial record.")
+    raise RuntimeError("HyprBSD booted to a working console. Its installed Hyprland session did not open in VirtualBox.")
+
+
 def probe(keyboard, evidence, serial, edition, boot):
     _, _, user, session, version = PROFILES[edition]
     shot = evidence / f"screen-{boot}.png"
-    deadline = time.monotonic() + 600
-    token = secrets.token_hex(6)
-    report = f"/tmp/vdi-{token}"
-    until = f"END-{token}"
-    time.sleep(35)
+    hyprland = edition == "hyprbsd"
+    deadline = time.monotonic() + (165 if hyprland else 540)
+    time.sleep(45)
+    last_login = 0
     while time.monotonic() < deadline:
         keyboard.check_running()
         keyboard.screenshot(None, shot)
         if not painted(shot):
             time.sleep(6)
             continue
-        # Both X11 distributions bind Ctrl+Alt+T to their own terminal.
-        keys = ("meta_l", "ret") if edition == "hyprbsd" else ("ctrl", "alt", "t")
-        keyboard.key(*keys)
+        if hyprland and time.monotonic() - last_login > 45:
+            words = screen_text(shot).lower()
+            if "login:" in words:
+                break
+            if any(word in words for word in ("desktop", "password", "log in", "sddm")):
+                keyboard.screenshot(None, evidence / "before-login.png")
+                line(keyboard, "OpenSesame")
+                time.sleep(9)
+                last_login = time.monotonic()
+        if hyprland:
+            keyboard.key("meta_l", "ret")
+        else:
+            keyboard.key("ctrl", "alt", "t")
         time.sleep(4)
         line(keyboard, "/bin/sh")
-        user_probe = (f"echo BEGIN-{token}; id -un; tty; freebsd-version -u; "
-                      f"pgrep -U $(id -u) -x {session} && echo SESSION-OK; "
-                      "sysctl -n kern.boottime; route -n get default; df -h /; "
-                      f"echo {until}")
-        line(keyboard, "{ " + user_probe + "; } > " + report)
-        # A real terminal ran this command as the desktop user. Read its output
-        # through the serial port after su authenticates. No guest network service is needed.
-        line(keyboard, f"su root -c 'cat {report} > /dev/ttyu0'")
-        time.sleep(2)
-        line(keyboard, "CheckOut_TheCrumbs.org")
-        time.sleep(4)
-        data = serial.read_text(errors="replace").replace("\r", "") if serial.exists() else ""
-        match = re.search(rf"BEGIN-{token}\n(.*?)\n{until}", data, re.S)
-        if match:
-            body = match.group(1)
-            if (body.splitlines()[0] != user or not re.search(r"(?m)^/dev/pts/\d+$", body)
-                    or f"{version}-RELEASE" not in body or "SESSION-OK" not in body
-                    or "10.0.2.2" not in body):
-                raise RuntimeError("Unexpected guest session or default route:\n" + body)
+        commands = [
+            f"id -un; tty; freebsd-version -u; pgrep -U $(id -u) -x {session} && echo SESSION-OK",
+            "/sbin/sysctl -n kern.boottime; /sbin/ifconfig -a; /sbin/route -n get -inet default; df -h /",
+        ]
+        info = report(keyboard, serial, commands)
+        if info:
+            if (info.splitlines()[0] != user or not re.search(r"(?m)^/dev/pts/\d+$", info)
+                    or f"{version}-RELEASE" not in info or "SESSION-OK" not in info):
+                raise RuntimeError("Unexpected guest session:\n" + info)
+            for _ in range(6):
+                if re.search(r"gateway:\s+10\.0\.2\.2\b", info):
+                    break
+                print("Waiting for the guest's IPv4 default route.\n" + info, flush=True)
+                time.sleep(10)
+                info = report(keyboard, serial, commands)
+            else:
+                raise RuntimeError("The guest has no verified IPv4 default route:\n" + info)
             if boot == 1:
                 shot.replace(evidence / "desktop.png")
             keyboard.screenshot(None, evidence / f"terminal-{boot}.png")
-            return body
+            return info
         keyboard.screenshot(None, evidence / f"attempt-{boot}.png")
-        # Close a trial shell if it accepted input before the desktop was ready.
         keyboard.key("esc")
-        time.sleep(8)
+        time.sleep(6)
+    if hyprland:
+        inspect_hyprland_console(keyboard, evidence, serial)
     raise TimeoutError(f"No authenticated {session} terminal on boot {boot}. See the screenshots and serial log.")
 
 
