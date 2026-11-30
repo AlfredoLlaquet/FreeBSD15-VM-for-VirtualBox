@@ -36,7 +36,7 @@ def emulated_boot(system, work, log_name, *, second_disk=None, media=None, seed=
                  "-device", "ide-cd,bus=sata.2,drive=media" + (",bootindex=1" if installer_usb else "")]
     if installer_usb:
         args += ["-device", "piix3-usb-uhci,id=usb", "-drive",
-                 f"if=none,id=setup,file={installer_usb},format=raw,readonly=on",
+                 f"if=none,id=setup,file={installer_usb},format=raw,snapshot=on",
                  "-device", "usb-storage,bus=usb.0,drive=setup"]
     if seed:
         args += ["-drive", f"if=none,id=seed,file={seed},format=raw,media=cdrom,readonly=on",
