@@ -77,9 +77,8 @@ def probe(keyboard, evidence, serial, edition, boot):
             time.sleep(6)
             continue
         if edition == "hellosystem":
-            keyboard.key("alt", "spc")
-            time.sleep(2)
-            line(keyboard, "Terminal")
+            # Filer's Open Terminal command uses the physical left Alt key on a PC.
+            keyboard.key("alt", "t")
         else:
             keyboard.key("ctrl", "alt", "t")
         time.sleep(4)

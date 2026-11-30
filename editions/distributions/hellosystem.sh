@@ -37,7 +37,8 @@ test -x /mnt/System/Menu.app/Menu
 test -e /mnt/boot/kernel/kernel -o -e /mnt/boot/kernel/kernel.gz
 chroot /mnt id desktop
 printf '%s\n' 'CheckOut_TheCrumbs.org' | chroot /mnt pw usermod root -h 0
-sysrc -R /mnt ifconfig_em0=DHCP
+# The live installer runs without X. Enable the installed graphical login.
+sysrc -R /mnt slim_enable=YES ifconfig_em0=DHCP
 sed -i '' '/^monkey_patch=/d' /mnt/boot/loader.conf
 # Use the same preferences the native Language and Welcome applications save.
 mkdir -p /mnt/usr/local/var/localize /mnt/home/desktop/.config/hello
