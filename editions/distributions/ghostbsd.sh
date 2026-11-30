@@ -20,7 +20,8 @@ mount -t devfs devfs "$root/dev"
 chroot "$root" /bin/sh <<'GUEST'
 set -eu
 export PATH=/bin:/sbin:/usr/bin:/usr/sbin:/usr/local/bin:/usr/local/sbin
-sysrc -f /boot/loader.conf zfs_load=YES vfs.root.mountfrom=zfs:ghostroot/ROOT/default console=vidconsole
+sysrc -f /boot/loader.conf zfs_load=YES console=vidconsole
+printf '%s\n' 'vfs.root.mountfrom="zfs:ghostroot/ROOT/default"' >> /boot/loader.conf
 sysrc hostname=ghostbsd ifconfig_em0=SYNCDHCP zfs_enable=YES dbus_enable=YES lightdm_enable=YES
 # Install Station normally clears the live account and hands off to Setup Station.
 # The disk already has its everyday account, so start the installed MATE session.

@@ -41,3 +41,4 @@ All paths are relative to the root. Each entry in a grouped row has its own purp
 - **November 30, disk construction.** Pin the upstream release media and the existing FreeBSD helper by SHA-256. Use a separate target disk for installation. Check the exported sectors and verify the VDI recovered from its archive.
 - **November 30, HyprBSD.** The direct installer ISO matched the pinned checksum. The preparation log records the installation stages and supported settings shipped on the selected medium.
 - **November 30, HyprBSD installation.** Use the installer and offline package snapshot from the verified upstream ISO. Select the new disk by its build-time serial number and retain the upstream EFI boot layout.
+- **November 30, GhostBSD boot.** The install reached the boot-code write. Set the dotted loader tunable directly in `loader.conf`, since `sysrc` accepts shell variable names.
