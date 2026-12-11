@@ -31,7 +31,16 @@ class Keyboard:
         # A forced power-off in the context manager's cleanup cannot pass this check.
         deadline = time.monotonic() + seconds
         while time.monotonic() < deadline:
-            state = self.state()
+            try:
+                state = self.state()
+            except subprocess.CalledProcessError as error:
+                # The guest can release its console between VirtualBox looking
+                # up the machine and reading its state. Read it again after the
+                # direct session closes. Only "poweroff" counts as success.
+                if "VBOX_E_INVALID_OBJECT_STATE" not in (error.stderr or ""):
+                    raise
+                time.sleep(2)
+                continue
             if state == "poweroff":
                 return
             if state in ("stuck", "aborted", "guru_meditation"):
