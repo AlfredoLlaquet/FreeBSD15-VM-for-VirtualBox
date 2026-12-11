@@ -14,13 +14,11 @@ You’ll need [VirtualBox](https://www.virtualbox.org/wiki/Downloads) on a 64-bi
 | --- | --- | ---: | ---: | ---: | --- |
 | FreeBSD 15.1 Xfce | Xfce with the Applications menu and Thunar file manager | 3072 | 2 | 3.59 GB | [.z01](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/releases/download/development-zip-xfce-48839505945-1/FreeBSD-15.1-Xfce-amd64.z01) · [ZIP](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/releases/download/development-zip-xfce-48839505945-1/FreeBSD-15.1-Xfce-amd64.zip) |
 | FreeBSD 15.1 GNOME | GNOME with the Activities overview and Files | 6144 | 2 | 3.91 GB | [.z01](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/releases/download/development-zip-gnome-48839505945-1/FreeBSD-15.1-GNOME-amd64.z01) · [ZIP](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/releases/download/development-zip-gnome-48839505945-1/FreeBSD-15.1-GNOME-amd64.zip) |
-| FreeBSD 15.1 KDE Plasma | Plasma with the Dolphin file manager and Konsole terminal | 6144 | 1 | — | ZIP in preparation |
+| FreeBSD 15.1 KDE Plasma | Plasma with the Dolphin file manager and Konsole terminal | 6144 | 1 | 6.38 GB | [.z01](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/releases/download/development-zip-plasma-48843996866-1/FreeBSD-15.1-Plasma-amd64.z01) · [.z02](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/releases/download/development-zip-plasma-48843996866-1/FreeBSD-15.1-Plasma-amd64.z02) · [ZIP](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/releases/download/development-zip-plasma-48843996866-1/FreeBSD-15.1-Plasma-amd64.zip) |
 | FreeBSD 15.1 cwm | A keyboard-driven desktop with a panel and an on-screen system monitor | 3072 | 2 | 3.70 GB | [.z01](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/releases/download/development-zip-cwm-48839505945-1/FreeBSD-15.1-cwm-amd64.z01) · [ZIP](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/releases/download/development-zip-cwm-48839505945-1/FreeBSD-15.1-cwm-amd64.zip) |
 | GhostBSD 26.3 | MATE with Caja and GhostBSD’s update tools | 8192 | 2 | 2.81 GB | [.z01](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/releases/download/development-zip-ghostbsd-48839505945-1/GhostBSD-26.3.R15.1p6-MATE-amd64.z01) · [ZIP](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/releases/download/development-zip-ghostbsd-48839505945-1/GhostBSD-26.3.R15.1p6-MATE-amd64.zip) |
 | NomadBSD 141R-20240711 | Xfce with a separate partition for your files | 4096 | 1 | 3.27 GB | [.z01](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/releases/download/development-zip-nomadbsd-48840488263-1/NomadBSD-141R-20240711-Xfce-amd64.z01) · [ZIP](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/releases/download/development-zip-nomadbsd-48840488263-1/NomadBSD-141R-20240711-Xfce-amd64.zip) |
 | helloSystem 0.8.1 | Filer with a menu bar along the top of the screen | 4096 | 2 | 1.25 GB | [ZIP](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/releases/download/development-zip-hellosystem-48839505945-1/helloSystem-0.8.1-0H324-amd64.zip) |
-
-> This is the development branch. “ZIP in preparation” means that the public download has not yet passed all checks.
 
 ## Download and extract your virtual disk
 
@@ -120,9 +118,9 @@ This edition uses GNOME Shell `47.10`. The extracted disk takes up **10.9 GB** o
 
 Open the application launcher on the panel or press **Alt+Space** and type the name of a program. **Dolphin** is the file manager, **Konsole** is the terminal, and **System Settings** lets you change the appearance of the desktop.
 
-This edition uses Plasma Workspace `6.7.5_1`. The extracted disk takes up **15.0 GB** on your computer. [Release files and verification report](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/releases/tag/freebsd-15.1-plasma-46053271573-1)
+This edition uses Plasma Workspace `6.7.5_1`. The extracted disk takes up **15.0 GB** on your computer. [Release files and verification report](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/releases/tag/development-zip-plasma-48843996866-1)
 
-![FreeBSD with KDE Plasma running in VirtualBox](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/releases/download/freebsd-15.1-plasma-46053271573-1/desktop.png)
+![FreeBSD with KDE Plasma running in VirtualBox](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/releases/download/development-zip-plasma-48843996866-1/desktop.png)
 
 ### cwm
 
@@ -235,7 +233,7 @@ On GNOME the greeter has a running `gnome-shell` of its own. Counting that proce
 
 The verifier then opens an xterm in the live graphical session. On GNOME and Plasma, a temporary autostart entry in the test copy gives it access to the same display and session environment as a program launched at login. It types `tty` and `id -un` into the terminal and reads the saved output through SSH. The first Plasma test returned `/dev/pts/2` and `desktop`. That pseudo-terminal is the connection between xterm and the shell that received the keystrokes. Its number can change. A screenshot alone could never tell you which account received the input.
 
-The full test also authenticates through `su`, checks the address on `em0` and its default route, and fetches FreeBSD’s checksum list over HTTPS. Finally it requests a reboot, waits for a different `kern.boottime`, and checks for the greeter a second time. After the restart, the verifier asks FreeBSD to shut down and waits for VirtualBox to report **Powered Off**. The cwm edition gets two extra exercises. Its keyboard shortcuts must open and close the file manager, and the desktop password must successfully unlock the screen. The release screenshots and `verification.txt` record different parts of this journey. [Example Plasma test report](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/releases/download/freebsd-15.1-plasma-46053271573-1/verification.txt)
+The full test also authenticates through `su`, checks the address on `em0` and its default route, and fetches FreeBSD’s checksum list over HTTPS. Finally it requests a reboot, waits for a different `kern.boottime`, and checks for the greeter a second time. After the restart, the verifier asks FreeBSD to shut down and waits for VirtualBox to report **Powered Off**. The cwm edition gets two extra exercises. Its keyboard shortcuts must open and close the file manager, and the desktop password must successfully unlock the screen. The release screenshots and `verification.txt` record different parts of this journey. [Example Plasma test report](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/releases/download/development-zip-plasma-48843996866-1/verification.txt)
 
 ### How the three distributions supply their desktops
 
@@ -263,7 +261,7 @@ A visible wallpaper was an incomplete test of this desktop. Filer could draw it 
 
 ### Why the download, the extracted file and the virtual disk have different sizes
 
-Consider the Plasma edition. The download size in the table is the sum of all the ZIP parts. Once extracted, the VDI takes up **14,966,522,368 bytes** on the host. VirtualBox presents a **48 GiB** disk, and `df -h /` in the guest reports a **45G** UFS root filesystem. Compression accounts for the download size. The VDI allocates space on the host as the guest writes to new blocks. The controller advertises the full capacity in GiB (1,073,741,824 bytes each), and the guest reports what one filesystem can use after partitioning and filesystem bookkeeping. [Plasma disk inventory](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/releases/download/freebsd-15.1-plasma-46053271573-1/IMAGE-INFO.txt)
+Consider the Plasma edition. The download size in the table is the sum of all the ZIP parts. Once extracted, the VDI takes up **14,966,522,368 bytes** on the host. VirtualBox presents a **48 GiB** disk, and `df -h /` in the guest reports a **45G** UFS root filesystem. Compression accounts for the download size. The VDI allocates space on the host as the guest writes to new blocks. The controller advertises the full capacity in GiB (1,073,741,824 bytes each), and the guest reports what one filesystem can use after partitioning and filesystem bookkeeping. [Plasma disk inventory](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/releases/download/development-zip-plasma-48843996866-1/IMAGE-INFO.txt)
 
 ```sh
 gpart show -l

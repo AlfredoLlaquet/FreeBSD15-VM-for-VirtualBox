@@ -85,9 +85,7 @@ All paths are relative to the root. Each entry in a grouped row has its own purp
 
 ## December 11, 2026 — Recovery checkpoint for the desktop collection
 
-Keep work and releases on `development`. Never alter `main` or its downloads until Alfredo authorizes promotion. All seven desktops passed startup, graphical use, reboot and shutdown. Six ZIPs passed the public download audit. The original Plasma VDI is intact, but its three-part ZIP produced a ZIP64 header warning and GitHub refused to create the release tag after the branch advanced. Preserve the existing successful Plasma test; only packaging and publication need repeating. The new writer passed a three-volume test with a 4,400,671,390-byte compressed entry and no header warnings. The next packaging job reserves its tag before downloading the disk. Package Plasma only using its successful shutdown test.
-
-The Plasma job is using the corrected writer from saved revision `29bc164d92b8` (see the last run below). The guest needs no new test.
+All seven installed desktops passed their VirtualBox checks. All seven public ZIPs passed extraction and comparison with the original VDI, including the three-part Plasma ZIP64 archive. The only remaining FreeBSD work is the independent local reread of the Plasma download. No further FreeBSD workflow is needed. Keep all work on `development` and leave `main` unchanged.
 
 | Task | Run |
 | --- | --- |
