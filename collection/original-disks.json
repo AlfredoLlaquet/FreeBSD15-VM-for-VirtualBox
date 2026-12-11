@@ -1,0 +1,30 @@
+{
+  "xfce": {
+    "name": "FreeBSD-15.1-Xfce-amd64",
+    "sha256": "8b768da4a64c6c3213d65c9803de813aff10e126b30ab4553c8413f3d164a3e5"
+  },
+  "gnome": {
+    "name": "FreeBSD-15.1-GNOME-amd64",
+    "sha256": "2b5618fc2b4b0e0141a9f34114c9aa5bea4d7fb72727421fa3e17f8bf69f0677"
+  },
+  "plasma": {
+    "name": "FreeBSD-15.1-Plasma-amd64",
+    "sha256": "655d875de7e24fd70bacb71b715112f2dae03b3155d795cd15dfc506c5dc9b2f"
+  },
+  "cwm": {
+    "name": "FreeBSD-15.1-cwm-amd64",
+    "sha256": "aa6cd684fc1c7252bb84ab4a1a395c41bf626b4778c5506114a872b9fc79de1a"
+  },
+  "ghostbsd": {
+    "name": "GhostBSD-26.3.R15.1p6-MATE-amd64",
+    "sha256": "3e199fa73fbc7b45fd046bfef379f6f93c1b65aac1f7e2da2c9768729e58c4f8"
+  },
+  "nomadbsd": {
+    "name": "NomadBSD-141R-20240711-Xfce-amd64",
+    "sha256": "accce49142c0e3ac7a536863c4eb235cfdc7134f4b2bf2b21539fd197ec0e8aa"
+  },
+  "hellosystem": {
+    "name": "helloSystem-0.8.1-0H324-amd64",
+    "sha256": "971fe258982fefa02f0dcbf47e1c8fddef1c686e980d697784bb469c6c4eaf9c"
+  }
+}

@@ -1,155 +1,189 @@
 # FreeBSD desktops for VirtualBox
 
-Choose one of four desktops built on FreeBSD 15.1, or try the native desktop of GhostBSD, NomadBSD, or helloSystem. Each edition comes on its own installed virtual hard disk (VDI). Attach it to a new VirtualBox machine to start the desktop.
-
-**Companion project** · [OpenBSD 8 desktops for VirtualBox](https://github.com/AlfredoLlaquet/OpenBSD8-VM-for-VirtualBox)
-
 Created and directed by **Alfredo Llaquet-Alsina**. Implemented by **ChatGPT**.
+
+Choose one of four desktops for FreeBSD 15.1, or try GhostBSD, NomadBSD or helloSystem with the desktop each project supplies. Download a virtual hard disk and start the installed system in a window on your computer. Each edition is a separate download.
+
+**Also in this collection** · [Other BSD desktops](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/tree/development) · [OpenBSD 8 desktops](https://github.com/AlfredoLlaquet/OpenBSD8-VM-for-VirtualBox/tree/development)
 
 ## Choose your desktop
 
-All seven disks were tested in **VirtualBox 7.2.22**. The first four pair FreeBSD 15.1-RELEASE with one desktop. GhostBSD, NomadBSD, and helloSystem use their own releases. Sizes shown for split downloads include every archive part.
+You’ll need [VirtualBox](https://www.virtualbox.org/wiki/Downloads) on a 64-bit Intel or AMD computer. These disks cannot run in VirtualBox on an Apple silicon Mac or an Arm-based Windows PC. The instructions below use the English menus in VirtualBox 7.2.22. The RAM and processor settings are for one running machine.
 
-| Edition | What you get | Recommended RAM | Download |
-| --- | --- | ---: | --- |
-| Xfce | A familiar panel, applications menu, and Thunar file manager. | 3 GiB | [2 parts · 2.87 GB](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/releases/tag/freebsd-15.1-xfce-46054179766-1) |
-| GNOME | An Activities overview, searchable apps, and the Files browser. | 6 GiB | [2 parts · 3.15 GB](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/releases/tag/freebsd-15.1-gnome-46054190246-1) |
-| KDE Plasma | A customizable panel, Dolphin file manager, and Konsole terminal. | 6 GiB | [3 parts · 5.39 GB](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/releases/tag/freebsd-15.1-plasma-46053271573-1) |
-| cwm | A charcoal desktop with keyboard shortcuts, a slim panel, and a live system monitor. | 3 GiB | [2 parts · 2.99 GB](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/releases/tag/freebsd-15.1-cwm-46050044052-1) |
+| Edition | Desktop | RAM (MB) | Processors | Download size | Download |
+| --- | --- | ---: | ---: | ---: | --- |
+| FreeBSD 15.1 Xfce | Xfce with the Applications menu and Thunar file manager | 3072 | 2 | — | ZIP in preparation |
+| FreeBSD 15.1 GNOME | GNOME with the Activities overview and Files | 6144 | 2 | — | ZIP in preparation |
+| FreeBSD 15.1 KDE Plasma | Plasma with the Dolphin file manager and Konsole terminal | 6144 | 1 | — | ZIP in preparation |
+| FreeBSD 15.1 cwm | A keyboard-driven desktop with a panel and an on-screen system monitor | 3072 | 2 | — | ZIP in preparation |
+| GhostBSD 26.3 | MATE with Caja and GhostBSD’s update tools | 8192 | 2 | 2.81 GB | [.z01](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/releases/download/development-zip-ghostbsd-48839505945-1/GhostBSD-26.3.R15.1p6-MATE-amd64.z01) · [ZIP](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/releases/download/development-zip-ghostbsd-48839505945-1/GhostBSD-26.3.R15.1p6-MATE-amd64.zip) |
+| NomadBSD 141R-20240711 | Xfce with a separate partition for your files | 4096 | 1 | — | ZIP in preparation |
+| helloSystem 0.8.1 | Filer with a menu bar along the top of the screen | 4096 | 2 | 1.25 GB | [ZIP](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/releases/download/development-zip-hellosystem-48839505945-1/helloSystem-0.8.1-0H324-amd64.zip) |
 
-### FreeBSD-based distributions
+> This is the development branch. “ZIP in preparation” means that the public download has not yet passed all checks.
 
-All three editions have public 7-Zip archives. The helloSystem VDI can also be downloaded directly from its public release. The single-file GhostBSD and NomadBSD downloads require GitHub sign-in and expire on December 30, 2026.
+## Download and extract your virtual disk
 
-| Edition | What you get | Guest RAM | Download |
-| --- | --- | ---: | --- |
-| GhostBSD 26.3.R15.1p6 | The official MATE desktop with Caja and GhostBSD’s graphical update tools. | 8 GiB | [2 parts · 2.74 GB](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/releases/tag/development-ghostbsd-46395902428-1) · [single VDI · 3.63 GB](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/actions/runs/46395902428/artifacts/15369355417) |
-| NomadBSD 141R-20240711 | A persistent Xfce desktop with a writable data partition, based on FreeBSD 14.1. | 4 GiB | [2 parts · 3.09 GB](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/releases/tag/development-nomadbsd-46393633023-1) · [single VDI · 5.25 GB](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/actions/runs/46395026108/artifacts/15367271112) |
-| helloSystem 0.8.1 | A desktop with a global menu bar, Filer, and application bundles, based on FreeBSD 13.1. | 4 GiB | [single VDI · 1.82 GB](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/releases/download/development-hellosystem-46482003026-1/helloSystem-0.8.1-0H324-amd64.vdi) · [1 part · 1.11 GB](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/releases/tag/development-hellosystem-46482003026-1) |
+1. Choose one edition in the table. Allow room on your computer for both the download and the extracted disk. You can find the extracted disk size under [Using your edition](#using-your-edition). Download **every file in that row** and save them in the same folder. A small archive consists of one `.zip` file. A larger archive also has numbered parts ending in `.z01`, `.z02` and so on.
+2. Open the file ending in **`.zip`**. For an archive with numbered parts, use an archive manager that supports split ZIP files, such as [7-Zip](https://www.7-zip.org/). Choose **Extract** and select a permanent folder for the six files inside.
+3. In the extracted folder, find the file ending in **`.vdi`**. That is your virtual hard disk. For example, the FreeBSD Xfce disk is named `FreeBSD-15.1-Xfce-amd64.vdi`. Leave the disk in that folder once you attach it to VirtualBox. The accompanying `START-HERE.txt` contains these instructions with the settings for your edition.
 
-## Set up VirtualBox
+On a **FreeBSD host**, you can extract any edition from a terminal. If you don’t have 7-Zip, install it as root with `pkg install 7-zip`. In a terminal in your download folder, run `7zz x FreeBSD-15.1-Xfce-amd64.zip` for FreeBSD Xfce. For a different edition, use the name of its file ending in `.zip`.
 
-You need VirtualBox on a 64-bit Intel or AMD computer. These are x86-64 guests. VirtualBox on an Apple silicon Mac or an ARM-based Windows computer requires a different guest architecture. **Host** means your normal computer. **Guest** means the system running inside the VM window.
+## Create your virtual machine
 
-1. **Download one edition.** If you downloaded a single **`.vdi`**, keep it in a permanent folder and go straight to step 2. For an archive, open the edition’s release page and expand **Assets**. Download every file ending in `.7z.001`, `.002`, and so on into one folder. For helloSystem, `.7z.001` is the complete archive. Open the first part with 7-Zip or an archive manager that supports split 7z files, and extract once. GitHub’s **Source code** links contain the build scripts. The original four editions also include a `START-HERE.txt` guide. The GhostBSD, NomadBSD, and helloSystem archives each contain one VDI. Move the extracted `.vdi` to a permanent folder before you attach it.
-2. **Create the machine.** In VirtualBox Manager, click **New**, give the VM a name such as **FreeBSD Plasma**, and select **BSD → FreeBSD (64-bit)**. Leave **ISO Image** empty. Use the memory shown above. Set **1 processor** for KDE Plasma or NomadBSD. Give the other editions **2 processors**. In VirtualBox, 3, 4, 6, and 8 GiB are **3072, 4096, 6144, and 8192 MB**, respectively. Leave **UEFI** unchecked.
+1. Open **VirtualBox Manager**. Click **Home**, then **Preferences**. Select **Expert** and click **OK**. Expert mode lets you choose an existing disk when you create the machine.
+2. On the **Home** toolbar, click **New**. The window that opens has sections you can expand.
+3. Under **Virtual machine name and operating system**, enter a **VM Name**, such as **FreeBSD Xfce**. Leave **ISO Image** empty. The disk you extracted already contains the operating system.
+4. Choose **BSD** for **OS**, **FreeBSD** for **OS Distribution** and **FreeBSD (64-bit)** for **OS Version**.
+5. Expand **Specify virtual hardware**. In **Base Memory**, enter the RAM value from your edition’s row above. In **Number of CPUs**, enter the processor count from the same row.
+6. Leave **Use EFI** unchecked.
+7. Expand **Specify virtual hard disk**. Select **Use an Existing Virtual Hard Disk File**.
+8. Click the **folder button** beside the disk list. In the **Hard Disk Selector** window, click **Add**.
+9. Browse to the permanent folder you chose during extraction. Select the **`.vdi`** file and click **Open**.
+10. Back in the **Hard Disk Selector**, select that disk and click **Choose**.
+11. **Click Finish.** Your new machine appears in VirtualBox Manager. Leave the machine powered off while you set up its hardware.
 
-   If the wizard offers **Use an existing virtual hard disk file**, select that option, then browse to the `.vdi` file you downloaded or extracted in step 1 and choose it. This attaches the file as the new VM’s hard drive. It already contains the operating system and your chosen desktop. If the wizard skips this option, finish creating the VM and attach the disk in step 3.
+## Configure your virtual machine
 
-3. **Attach the disk.** With the machine powered off, open **Settings → Storage**. Switch to **Expert** view if necessary. Find **Controller: AHCI** or add an **AHCI (SATA)** controller. If the wizard placed the extracted VDI under **Controller: IDE**, drag its entry onto **Controller: AHCI**. To attach it manually, select the AHCI controller, click **Add Hard Disk**, then **Add** to locate the VDI and **Choose**. Remove the attachment of any blank disk the wizard created. The downloaded VDI should be the only hard disk, on **AHCI port 0**. The empty IDE optical drive can stay where it is.
-4. **Set the remaining hardware.** In the VM’s **Settings** window, apply the settings in the table below.
+1. Select the machine you just created. Click **Settings** and open **Storage**.
+2. Look at the **Devices** list. If the disk is under **Controller: IDE** and there is no SATA controller, click **Add controller**, the leftmost icon below the list. Choose **AHCI (SATA)**.
+3. Click the **`.vdi`** under **Controller: IDE** and drag it onto **Controller: AHCI**. Leave the empty optical drive on IDE. If the disk is already on the SATA controller, leave it there.
+4. Click the disk in its new location. On the right, **Hard Disk** should show **SATA Port 0**.
+5. Open **USB**. Check **Enable USB Controller** and select **USB 1.1 (OHCI) Controller**.
+6. Open **System → Motherboard**. Choose **USB Tablet** for **Pointing Device** and check **I/O APIC**. Leave **UEFI** unchecked.
+7. Open **Display → Screen**. Select **VMSVGA** for **Graphics Controller**. Set **Video Memory** to **128 MB**. Leave **3D Acceleration** unchecked.
+8. Open **Network → Adapter 1**. Check **Enable Network Adapter**. Choose **NAT** in the **Attached to** list and **Intel PRO/1000 MT Desktop (82540EM)** for **Adapter Type**. Check **Virtual Cable Connected**.
+9. **Click OK** to save the settings and return to VirtualBox Manager.
 
-| VirtualBox setting | What to select |
+## Start your virtual machine
+
+Select your machine in VirtualBox Manager and **click Start**. A new window shows the system starting up. Wait for the desktop or sign-in screen. Click inside the window before typing.
+
+## Sign in and change your passwords
+
+| Edition | What happens when you start the machine |
 | --- | --- |
-| System → Motherboard | Under **Features**, check **I/O APIC** and leave **UEFI** unchecked to use legacy BIOS. |
-| System → Motherboard → Pointing Device | Choose **USB Tablet**. Enable the USB controller if prompted. USB 1.1 (OHCI) is sufficient. |
-| Display → Screen | Choose **VMSVGA**, set video memory to **128 MB**, and leave **3D Acceleration** unchecked. |
-| Network → Adapter 1 | Choose **NAT** and the **Intel PRO/1000 MT Desktop (82540EM)** adapter. Check **Cable Connected**. |
+| FreeBSD Xfce, GNOME, KDE Plasma and cwm | At the sign-in screen, enter `desktop` and press **Enter**. Type `OpenSesame` and press **Enter** again. |
+| GhostBSD | You’ll see the MATE desktop. GhostBSD signs you in automatically as `desktop`. |
+| NomadBSD | You’ll see the Xfce desktop. NomadBSD signs you in automatically as `nomad`. |
+| helloSystem | You’ll see a menu bar at the top and the Filer window or desktop underneath. helloSystem signs you in automatically as `desktop`. |
 
-5. **Save the settings.** Click **OK**. Your VM is now ready to start.
-6. **Start the VM.** In VirtualBox Manager, select the FreeBSD VM you just created and click **Start**.
-7. **Open your desktop.** GhostBSD opens MATE as `desktop`. NomadBSD opens Xfce as `nomad`. helloSystem opens Filer and the menu bar as `desktop`. For the four original FreeBSD desktops, sign in as `desktop` using the password below and press **Enter**. Password fields can stay blank while you type. The initial keyboard layout is US English. [Sign in and change the passwords](#sign-in-and-change-the-passwords)
+If an automatic sign-in ever stops at a login screen, use the username in the table and the initial password `OpenSesame`. The initial passwords are public. Change them on your own copy. For the original FreeBSD Xfce and GNOME editions, press **Alt+F2**, type `xterm` and press **Enter**. For Plasma, press **Alt+Space**, type `Konsole` and press **Enter**. For cwm, press **Super+Enter**. GhostBSD and NomadBSD use **Ctrl+Alt+T**. In helloSystem, click the desktop to activate Filer, then press **left Alt+T** on a PC keyboard. **Super** is the Windows key on a PC keyboard or the Command key on a Mac keyboard.
 
-## Recommended desktop settings
+In the terminal, press **Enter** after each command or password. When you type a password, the terminal shows no characters. The initial keyboard layout is US English.
 
-**GNOME only.** When the FreeBSD VM locks after sitting idle, it can accept the correct password and take you straight back to the lock screen. We recommend turning off automatic screen blanking after your first sign-in so the display stays on while the VM is idle.
-
-Open **Settings → Power** and set **Screen Blank** to **Never**.
-
-## Sign in and change the passwords
-
-| Account | Public initial password | Purpose |
-| --- | --- | --- |
-| `desktop` | `OpenSesame` | Everyday account for the four FreeBSD desktops, GhostBSD, and helloSystem |
-| `nomad` | `OpenSesame` | Everyday account for NomadBSD |
-| `root` | `CheckOut_TheCrumbs.org` | System administration through `su -` |
-
-In a terminal, run `passwd` to change the desktop password. Then run `su -`, enter the initial root password, and run `passwd` again to set your own root password. Type `exit` to return to the desktop account. Do this before enabling incoming network access.
+1. Type `passwd` to change your own password. If asked for the current password, enter `OpenSesame`. Enter your new password twice.
+2. Type `su -` to switch to the administrator account, `root`. Enter the initial administrator password, `CheckOut_TheCrumbs.org`.
+3. Type `passwd` again. Enter the new administrator password twice.
+4. Type `exit` to return to your everyday account.
 
 ## Using your edition
 
+Click inside the virtual machine before using a keyboard shortcut. **Super** is the Windows key on a PC keyboard or the Command key on a Mac keyboard.
+
 ### Xfce
 
-Open the applications menu on the panel. Thunar manages files. **Alt+F2** opens the launcher, where you can type `xterm`. Use the logout menu to shut down.
+Open **Applications** on the panel to find a program. To start a terminal, press **Alt+F2**, type `xterm` and press **Enter**. Use **Thunar** to browse your files.
 
-Xfce Session `4.20.4`. The extracted VDI initially occupies **10.1 GB** on the host and can grow to **48 GiB**. [Release files and verification report.](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/releases/tag/freebsd-15.1-xfce-46054179766-1)
+This edition uses Xfce Session `4.20.4`. The extracted disk takes up **10.1 GB** on your computer. [Release files and verification report](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/releases/tag/freebsd-15.1-xfce-46054179766-1)
 
 ![FreeBSD with Xfce running in VirtualBox](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/releases/download/freebsd-15.1-xfce-46054179766-1/desktop.png)
 
 ### GNOME
 
-Press **Super** (the Windows or Command key sent to the guest) for the Activities overview. Start typing an application name to find it. **Files** opens your home folder. The system menu at the top right contains the power controls.
+Press **Super** to open the Activities overview. Start typing the name of a program and click its icon. Search for `xterm` to open a terminal or **Files** to browse your home folder.
 
-GNOME Shell `47.10`. The extracted VDI initially occupies **10.9 GB** on the host and can grow to **48 GiB**. It also reached the desktop at **4 GiB**. The full interactive test used **6 GiB**. [Release files and verification report.](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/releases/tag/freebsd-15.1-gnome-46054190246-1)
+**If the lock screen keeps asking for your password**, you can prevent the screen from going blank when the machine sits idle. After signing in, open **Settings → Power** and set **Screen Blank** to **Never**.
+
+This edition uses GNOME Shell `47.10`. The extracted disk takes up **10.9 GB** on your computer. [Release files and verification report](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/releases/tag/freebsd-15.1-gnome-46054190246-1)
 
 ![FreeBSD with GNOME running in VirtualBox](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/releases/download/freebsd-15.1-gnome-46054190246-1/desktop.png)
 
 ### KDE Plasma
 
-Use the application launcher on the panel or press **Alt+Space** to search. **Dolphin** manages files, **Konsole** opens a terminal, and **System Settings** controls the desktop’s appearance.
+Open the application launcher on the panel or press **Alt+Space** and type the name of a program. **Dolphin** is the file manager, **Konsole** is the terminal, and **System Settings** lets you change the appearance of the desktop.
 
-Plasma Workspace `6.7.5_1`. The extracted VDI initially occupies **15.0 GB** on the host and can grow to **48 GiB**. It also reached the desktop at **4 GiB**. The full interactive test used **6 GiB**. Both successful VirtualBox tests used **1 processor**. [Release files and verification report.](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/releases/tag/freebsd-15.1-plasma-46053271573-1)
+This edition uses Plasma Workspace `6.7.5_1`. The extracted disk takes up **15.0 GB** on your computer. [Release files and verification report](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/releases/tag/freebsd-15.1-plasma-46053271573-1)
 
 ![FreeBSD with KDE Plasma running in VirtualBox](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/releases/download/freebsd-15.1-plasma-46053271573-1/desktop.png)
 
 ### cwm
 
-Press **Super+P**, type a program name, and press **Enter**. The bottom panel shows open windows, the notification area, and the clock. Conky displays CPU, memory, and disk usage. The active window has a thin muted-gold border. **Super+F1** opens the shortcut guide inside the VM. To unlock, press **Space**, type the desktop password, and press **Enter**.
+Press **Super+P**, type the name of a program and press **Enter**. The bottom panel shows open windows, notifications and the clock. Conky displays processor, memory and disk usage. A thin gold border tells you which window will receive your keystrokes.
 
-| Shortcut | Action |
+| Shortcut | What it does |
 | --- | --- |
-| Super+Enter / Super+T | Open xterm / open or reattach tmux |
-| Super+E / Super+M | Open PCManFM-Qt / Midnight Commander |
-| Super+B / Super+L | Open Firefox / lock the screen |
-| Print Screen | Save a PNG to `~/Pictures/Screenshots` |
-| Alt+Tab / Alt+Shift+Tab | Cycle windows forward / backward |
-| Super+F / Super+W | Toggle full screen / close the active window |
-| Super+1 through Super+4 | Show a workspace |
-| Super+Shift+1 through Super+Shift+4 | Move the active window to a workspace |
-| Super+Shift+Q | Log out to the greeter |
+| **Super+F1** | Show the keyboard guide. |
+| **Super+Enter** | Open an xterm terminal. |
+| **Super+T** | Start a tmux session or return to the one you left running. |
+| **Super+E** | Open the PCManFM-Qt file manager. |
+| **Super+M** | Open the Midnight Commander file manager in a terminal. |
+| **Super+B** | Open Firefox. |
+| **Super+L** | Lock the screen. To unlock it, press **Space**, type your password and press **Enter**. |
+| **Print Screen** | Save a screenshot in `~/Pictures/Screenshots`. |
+| **Alt+Tab** | Switch to the next window. Hold **Shift** to go back. |
+| **Super+F** | Enter or leave full screen. |
+| **Super+W** | Close the active window. |
+| **Super+1** through **Super+4** | Switch to the corresponding workspace. |
+| **Super+Shift+1** through **Super+Shift+4** | Move the active window to the corresponding workspace. |
+| **Super+Shift+Q** | Sign out and return to the login screen. |
 
-cwm `7.9`. The extracted VDI initially occupies **10.0 GB** on the host and can grow to **48 GiB**. [Release files and verification report.](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/releases/tag/freebsd-15.1-cwm-46050044052-1)
+This edition uses cwm `7.9`. The extracted disk takes up **10.0 GB** on your computer. [Release files and verification report](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/releases/tag/freebsd-15.1-cwm-46050044052-1)
 
 ![FreeBSD with cwm running in VirtualBox](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/releases/download/freebsd-15.1-cwm-46050044052-1/desktop.png)
 
 ### GhostBSD
 
-MATE’s **Applications** menu groups programs by purpose. **Places → Home Folder** opens Caja. **Ctrl+Alt+T** opens a terminal. Software Station browses applications and Update Station checks for system updates. [GhostBSD](https://www.ghostbsd.org/)
+Open **Applications** on the MATE panel to find a program. **Places → Home Folder** opens Caja, the file manager. Press **Ctrl+Alt+T** to open a terminal. Use **Software Station** to find applications and **Update Station** to check for system updates.
 
-GhostBSD `26.3.R15.1p6` runs FreeBSD `15.1-RELEASE-p6`. The extracted VDI initially occupies **3.63 GB** on the host and can grow to **48 GiB**. MATE and its terminal were tested with **8 GiB** and **2 processors**. [Release files](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/releases/tag/development-ghostbsd-46395902428-1) · [VirtualBox verification](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/actions/runs/46395902428/job/141769714240)
+[GhostBSD](https://www.ghostbsd.org/) `26.3.R15.1p6` uses FreeBSD `15.1-RELEASE-p6`. The extracted disk takes up **3.63 GB** on your computer. [Release files and verification report](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/releases/tag/development-zip-ghostbsd-48839505945-1)
 
-![GhostBSD with MATE running in VirtualBox](docs/screenshots/ghostbsd.png)
+![GhostBSD with MATE running in VirtualBox](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/releases/download/development-zip-ghostbsd-48839505945-1/desktop.png)
 
 ### NomadBSD
 
-Xfce opens with the `nomad` account. **Super+E** opens the file manager and **Ctrl+Alt+T** opens the terminal. Save your files under your home folder. NomadBSD keeps them on the VDI across shutdowns. The first-run disk setup has already been completed. [NomadBSD handbook](https://nomadbsd.org/handbook/handbook.html)
+Press **Super+E** to open the file manager or **Ctrl+Alt+T** to open a terminal. Save your documents in your home folder. The first time you restart the machine, they will still be there. The [NomadBSD setup program](https://nomadbsd.org/handbook/handbook.html) has already set aside space for them.
 
-NomadBSD `141R-20240711` runs FreeBSD `14.1-RELEASE-p2`. The extracted VDI initially occupies **5.25 GB** on the host and can grow to **48 GiB**. The Xfce terminal and the guest-requested reboot were tested with **4 GiB** and **1 processor**. [Release files](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/releases/tag/development-nomadbsd-46393633023-1) · [VirtualBox verification](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/actions/runs/46393633023)
+NomadBSD `141R-20240711` uses FreeBSD `14.1-RELEASE-p2`. The FreeBSD Project [ended support for 14.1](https://www.freebsd.org/security/unsupported/) on March 31, 2025. The extracted disk takes up **5.25 GB** on your computer. [Release files and verification report](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/releases/tag/development-nomadbsd-46393633023-1)
 
 ![NomadBSD with Xfce running in VirtualBox](docs/screenshots/nomadbsd.png)
 
 ### helloSystem
 
-The menu bar at the top follows the active application. Open your home folder in **Filer**. On a PC keyboard, helloSystem uses **left Alt** for Command. In Filer, press **left Alt+T** to open QTerminal. You can also double-click **QTerminal** in the `/Applications/Utilities` folder. [helloSystem user guide](https://hellosystem.github.io/docs/user/getting-started.html)
+The menu bar at the top of the screen changes with the active application. Open your home folder in **Filer**. On a PC keyboard, press **left Alt+T** in Filer to open QTerminal. You can also double-click **QTerminal** in `/Applications/Utilities`. The [helloSystem user guide](https://hellosystem.github.io/docs/user/getting-started.html) explains the desktop’s keyboard shortcuts.
 
-Build `0H324` of helloSystem `0.8.1` uses FreeBSD `13.1-RELEASE`. Upstream support for FreeBSD 13.1 ended July 31, 2023. The VDI initially occupies **1.82 GB** on the host and can grow to **48 GiB**. The desktop and reboot were tested with **4 GiB** and **2 processors**. [Release files](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/releases/tag/development-hellosystem-46482003026-1) · [VirtualBox verification](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/actions/runs/46482003026/job/142075460857) · [FreeBSD release support](https://www.freebsd.org/security/unsupported/)
+Build `0H324` of helloSystem `0.8.1` uses FreeBSD `13.1-RELEASE`. The FreeBSD Project [ended support for 13.1](https://www.freebsd.org/security/unsupported/) on July 31, 2023. The extracted disk takes up **1.82 GB** on your computer. [Release files and verification report](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/releases/tag/development-zip-hellosystem-48839505945-1)
 
-![helloSystem with Filer and the global menu bar running in VirtualBox](docs/screenshots/hellosystem.png)
+![helloSystem with Filer and the global menu bar running in VirtualBox](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/releases/download/development-zip-hellosystem-48839505945-1/desktop.png)
 
-### Shut down or troubleshoot
+## Shut down your virtual machine
 
-Use the desktop’s power menu when available. From any edition, run `su -` in a terminal, enter the root password, then run `shutdown -p now`. Wait until VirtualBox reports **Powered Off** before copying a disk. Your next start retains your files and settings.
+Save your work. If the desktop offers **Shut Down** or **Power Off**, choose that option. You can also shut down any edition from a terminal.
+
+1. Type `su -` and press **Enter**.
+2. Enter the `root` password and press **Enter**.
+3. Type `shutdown -p now` and press **Enter**.
+
+Wait until VirtualBox Manager shows **Powered Off** before you copy the disk or change the machine’s settings. To use the desktop again, select the machine and click **Start**. Your files and settings are on the virtual disk.
+
+## Troubleshooting
 
 | Symptom | What to check |
 | --- | --- |
-| No bootable medium, or an installer starts | Attach the extracted VDI to AHCI port 0, keep the optical drive empty, and leave **UEFI** unchecked. |
-| The VM is taking a long time to boot | The VM may be paused. In the VM window, open the **Machine** menu. If **Pause** is checked, select it to clear the check mark and resume booting. The VM may pause more than once during startup, so repeat this step if it happens again. |
-| If the screen stays black or the desktop fails to appear after login | Check the graphics controller, video memory, 3D setting, and the edition’s RAM. Try changing the graphics controller to **VBoxVGA**. |
-| GhostBSD pauses at **Starting xconfig** on its first boot | Let its hardware check finish. The MATE panel appears after the text screen changes to graphics. |
-| The mouse is captured | Select USB Tablet. The Host key shown at the bottom of the VM window releases captured input. |
-| Login fails | Check capitalization and the US keyboard layout. The root password contains both an underscore and a period. |
-| No network | Recheck NAT, the Intel adapter model, and Cable Connected. |
-| VirtualBox reports a duplicate disk UUID | Use VirtualBox’s **Clone** command when making an independent copy of an already registered VM. |
+| The archive manager asks for another part. | Check that every numbered part and the final `.zip` file are in the same folder and still have their original names. Open the `.zip` file in an archive manager that supports split ZIP files. |
+| VirtualBox reports that it cannot find a bootable disk, or an installer starts. | With the machine off, open **Settings → Storage**. Attach the extracted `.vdi` to the SATA controller on port 0 and empty the optical drive. In **System → Motherboard**, leave **UEFI** unchecked. |
+| The machine seems to have stopped during startup. | In the virtual machine window, open **Machine**. If **Pause** is checked, click it to resume. Repeat if the machine pauses again. |
+| GhostBSD displays **Starting xconfig**. | Give GhostBSD time to identify the virtual graphics hardware on its first boot. The MATE panel appears once the check finishes. |
+| The screen stays black or the desktop never appears. | With the machine off, check your edition’s memory and processor count. In **Settings → Display → Screen**, check the graphics controller, set video memory to **128 MB** and turn off **3D Acceleration**. |
+| You cannot move the pointer outside the machine. | Press the **Host** key shown at the bottom of the window. When the machine is off, select **USB Tablet** as the pointing device in **Settings → System → Motherboard**. |
+| The password is rejected. | Check the account name and capitalization. The initial keyboard layout is US English. The initial `root` password contains both an underscore and a period. |
+| You cannot reach the network. | Check that **Adapter 1** is enabled in **Settings → Network**. Select **NAT** and **Intel PRO/1000 MT Desktop (82540EM)**, then check **Virtual Cable Connected**. |
+| VirtualBox says the disk has the same identifier (UUID) as another disk. | VirtualBox already knows about a copy of that disk. To make an independent copy, select the original machine in VirtualBox Manager and choose **Clone**. |
+
+## About the Author
+
+Alfredo Llaquet-Alsina is a BSD enthusiast and a writer. His literary work is freely available at [www.TheCrumbs.org](https://www.thecrumbs.org/).
 
 ## Nerd Section
 
@@ -181,9 +215,9 @@ The exported disk now meets **VirtualBox 7.2.22**. The verifier gives it an inde
 
 On GNOME the greeter has a running `gnome-shell` of its own. Counting that process as a successful login would be like counting the usher as the audience. The verifier waits for the greeter to paint the screen, types the account name, recognizes the password prompt, and enters the password through the virtual keyboard. After login it requires a shell process **owned by the desktop user**. On Plasma it looks for both `kwin_x11` and `plasmashell`, then inspects X11 windows for the panel. The Xfce check looks for the session manager, window manager, panel, and desktop process.
 
-The verifier then opens an xterm in the live graphical session. On GNOME and Plasma, a temporary autostart entry in the test copy gives it access to the same display and session environment as a program launched at login. It types `tty` and `id -un` into the terminal and reads the saved output through SSH. Plasma’s published test returned `/dev/pts/2` and `desktop`. That pseudo-terminal is the connection between xterm and the shell that received the keystrokes. Its number can change. A screenshot alone could never tell you which account received the input.
+The verifier then opens an xterm in the live graphical session. On GNOME and Plasma, a temporary autostart entry in the test copy gives it access to the same display and session environment as a program launched at login. It types `tty` and `id -un` into the terminal and reads the saved output through SSH. The first Plasma test returned `/dev/pts/2` and `desktop`. That pseudo-terminal is the connection between xterm and the shell that received the keystrokes. Its number can change. A screenshot alone could never tell you which account received the input.
 
-The full test also authenticates through `su`, checks the address on `em0` and its default route, and fetches FreeBSD’s checksum list over HTTPS. Finally it requests a reboot, waits for a different `kern.boottime`, and checks for the greeter a second time. The cwm edition gets two extra exercises. Its keyboard shortcuts must open and close the file manager, and the desktop password must successfully unlock the screen. The release screenshots and `verification.txt` record different parts of this journey. [Example Plasma test report](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/releases/download/freebsd-15.1-plasma-46053271573-1/verification.txt)
+The full test also authenticates through `su`, checks the address on `em0` and its default route, and fetches FreeBSD’s checksum list over HTTPS. Finally it requests a reboot, waits for a different `kern.boottime`, and checks for the greeter a second time. After the restart, the verifier asks FreeBSD to shut down and waits for VirtualBox to report **Powered Off**. The cwm edition gets two extra exercises. Its keyboard shortcuts must open and close the file manager, and the desktop password must successfully unlock the screen. The release screenshots and `verification.txt` record different parts of this journey. [Example Plasma test report](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/releases/download/freebsd-15.1-plasma-46053271573-1/verification.txt)
 
 ### How the three distributions supply their desktops
 
@@ -209,9 +243,9 @@ The installer creates a GUID partition table, installs the BIOS and EFI boot fil
 
 A visible wallpaper was an incomplete test of this desktop. Filer could draw it even when the release’s LLVM graphics code stopped KWin before the menu bar appeared. The VDI turns off KWin’s X11 compositing for this account. KWin still manages the windows. In Filer, **left Alt+T** invokes **Tool → Open Terminal**, which opens the bundled QTerminal. The VirtualBox test types into that window on both boots. [Filer’s command](https://github.com/helloSystem/Filer/blob/d770f467b441956d2a79f0a1e8debc52f71b9a91/src/main-win.ui#L700-L706) · [Guest checks](editions/distributions/verify.py)
 
-### How a 5.39 GB download becomes a 48 GiB disk
+### Why the download, the extracted file and the virtual disk have different sizes
 
-The Plasma edition gives a worked example. The three archive volumes total **5.39 GB** to download. The extracted VDI is **14,966,522,368 bytes** on the host. VirtualBox presents a **48 GiB** disk, and `df -h /` in the guest reports a **45G** UFS root filesystem. Compression accounts for the download size. The VDI allocates space on the host as the guest writes to new blocks. The controller advertises the full capacity in GiB (1,073,741,824 bytes each), and the guest reports what one filesystem can use after partitioning and filesystem bookkeeping. [Plasma disk inventory](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/releases/download/freebsd-15.1-plasma-46053271573-1/IMAGE-INFO.txt)
+Consider the Plasma edition. The download size in the table is the sum of all the ZIP parts. Once extracted, the VDI takes up **14,966,522,368 bytes** on the host. VirtualBox presents a **48 GiB** disk, and `df -h /` in the guest reports a **45G** UFS root filesystem. Compression accounts for the download size. The VDI allocates space on the host as the guest writes to new blocks. The controller advertises the full capacity in GiB (1,073,741,824 bytes each), and the guest reports what one filesystem can use after partitioning and filesystem bookkeeping. [Plasma disk inventory](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/releases/download/freebsd-15.1-plasma-46053271573-1/IMAGE-INFO.txt)
 
 ```sh
 gpart show -l
@@ -234,7 +268,9 @@ The choice for Plasma came down to the display. Xorg is configured to use the VE
 | KDE Plasma | xdm starts `~/.xsession`. It makes a private runtime directory when needed, requests software rendering, and runs `startplasma-x11` with ConsoleKit and a session bus. KWin manages windows with compositing disabled. |
 | cwm | xdm starts a short shell script and the FreeBSD port of OpenBSD’s cwm. The screen-locking command `xlock` comes from the `xlockmore` package. |
 
-The one-CPU recommendation for Plasma also comes from a particular observation. With two virtual CPUs, VirtualBox on a nested Intel build host stopped in its own device-lock code with `VERR_VMM_RING0_ASSERTION`. The verifier saves that host log and retries that specific failure on a fresh disk copy with one virtual CPU. The full 6 GiB Plasma test and a separate 4 GiB login test both passed with one. GNOME also reached its desktop at 4 GiB, with two CPUs. The full interactive trials for those two editions used 6 GiB. Xfce and cwm completed theirs at 3 GiB with two CPUs. The shorter 4 GiB trials end after login and desktop startup. [Retry condition and CPU accounting](editions/verify-desktop.sh)
+Why give Plasma a single processor? On one of the Intel machines running VirtualBox inside another virtual machine, a second processor caused VirtualBox to stop in its device lock code with `VERR_VMM_RING0_ASSERTION`. The original Plasma test passed with one processor and 6144 MB. NomadBSD also needed one processor on the test host. The verifier now reads the settings in [the edition list](collection/editions.json). If it encounters that particular VirtualBox error, it keeps the log and tries a new copy with the same settings. [VirtualBox test script](collection/verify.sh)
+
+The original GNOME and Plasma disks also reached the desktop at 4096 MB. The shorter test ends there. The full test, which also opens a terminal, checks the network and restarts the guest, used 6144 MB. This is why the download table recommends 6144 MB for both.
 
 ### Following a keystroke through the cwm edition
 
@@ -254,23 +290,43 @@ The USB tablet reports an absolute pointer position, which is why the mouse can 
 
 ### Reading the release evidence and checking a download
 
-For the four original FreeBSD editions, the release includes the following files.
+Each download contains six files. The `.vdi` holds the installed system. `START-HERE.txt` gives the settings for that disk, the initial passwords and instructions for using the desktop. `IMAGE-INFO.txt` identifies the disk and `SHA256SUMS` records its checksum. `LICENSE` and `THIRD-PARTY-NOTICES.txt` explain which terms apply to the project and the software inside the guest.
+
+The release page also lets you read the guide and the disk information before downloading the archive. The other files answer a few questions that a screenshot alone cannot settle.
 
 | Release file | What you can learn from it |
 | --- | --- |
-| `IMAGE-INFO.txt` | The source commit, package-preparation and verification runs, tested RAM and CPU count, virtual capacity, VDI byte length, and VDI hash. |
-| `PACKAGES.txt` | The exact package versions and FreeBSD port revisions present on the tested disk. |
-| `verification.txt` and `4096-MiB.txt` | The full run records the session, terminal, network, and second boot. GNOME and Plasma have a separate report for the lower-memory login trial. |
-| `before-login.png`, `desktop.png`, `terminal.png` | The greeter, the user’s workspace, and the terminal as seen from the virtual monitor. |
+| `SHA256SUMS-downloads.txt` | The SHA-256 checksum of every file that makes up the ZIP archive. |
+| `PACKAGES.txt` | Which packages and versions were installed in the guest when the verifier examined the disk. |
+| `verification.txt` | Which account opened a terminal, how the guest reached the network and what happened when it restarted. |
+| `4096-MB.txt`, when present | Whether GNOME or Plasma reached the desktop in a separate test with 4096 MB of memory. |
+| `before-login.png` | The sign-in screen of an edition that asks for a password. GhostBSD, NomadBSD and helloSystem sign in automatically. |
+| `desktop.png` and `terminal.png` | The desktop and the terminal as they appeared on the virtual monitor. |
 
-Each numbered 7-Zip volume has an entry in `SHA256SUMS-downloads.txt`. Download all parts of one edition into a single directory before checking them. Linux can verify the set with `sha256sum -c SHA256SUMS-downloads.txt`. To check a file individually, use `sha256 filename` on either BSD, `shasum -a 256 filename` on macOS, or `Get-FileHash filename -Algorithm SHA256` in PowerShell, and compare the 64 hexadecimal digits. After extraction, the archive’s `SHA256SUMS` identifies the VDI itself. Verify it **before its first boot**, when its bytes still match the published disk.
+#### Did the whole download arrive?
 
-For the four original FreeBSD editions, the maintainer can trace the same steps in reverse from a release to its inputs. **Prepare desktop packages** keeps a powered-off checkpoint for two days. The release workflow accepts a preparation run ID or finds the newest available checkpoint for the selected edition on `main`. After the VirtualBox test it checks the original VDI hash again, creates volumes of at most 1,800 MiB, tests the archive, and hashes the VDI streamed out of it. Finally it compares every uploaded asset’s size and SHA-256 with the local file before making the release public. The report establishes what happened to one particular disk. Its checksum lets a reader establish that the very same disk arrived. [Preparation workflow](.github/workflows/prepare.yml) · [Packaging](editions/package.sh) · [Publication](editions/publish.sh)
+Save `SHA256SUMS-downloads.txt` in the folder containing the ZIP file and any numbered parts. The first column lists each file’s SHA-256 checksum, a 64-digit hexadecimal number calculated from the contents of the file. The second column gives its name.
 
-For the distribution editions, the release notes list the SHA-256 of every part and of the extracted VDI. Each archive contains only its edition’s disk. The verification run extracts the archive, checks the VDI hash, and starts a separate copy in VirtualBox. In a graphical terminal, it records the signed-in account, the pseudo-terminal, the desktop process, the FreeBSD version, the default gateway, and the boot time. It repeats the check after reboot. A second boot time distinguishes an actual restart from a terminal that has simply stayed open. The prerelease is published after its uploaded parts match the recorded sizes and digests. Each verification also offers a single-file VDI for 30 days with GitHub sign-in. The public release archives remain available afterward. At 1,818,427,904 bytes, the helloSystem VDI also fits within GitHub’s 2 GiB limit per release asset, so its public release includes the disk itself. [VirtualBox checks](editions/distributions/verify.py) · [Publication](editions/distributions/publish.sh)
+On Linux, open a terminal in that folder and run `sha256sum -c SHA256SUMS-downloads.txt`. The command checks all the parts. To check a single part on another system, use the appropriate command below. Replace `filename` with the name of the part you are checking and compare the result with the number beside that name.
 
-## License
+| System | Command |
+| --- | --- |
+| FreeBSD or OpenBSD | `sha256 filename` |
+| macOS | `shasum -a 256 filename` |
+| Windows PowerShell | `Get-FileHash filename -Algorithm SHA256` |
 
-The project’s original scripts, workflows, configuration, and documentation use the [Unlicense](LICENSE). The operating systems and bundled applications retain their individual licenses. [Third-party notices](THIRD-PARTY-NOTICES.txt).
+If a checksum differs, download that part again. After extraction, use the same procedure with the disk named in `SHA256SUMS`. **Check the disk before attaching it to VirtualBox.** Registering the disk can change its header. Starting the guest will change its contents.
 
-### Alfredo Llaquet-Alsina is not only a BSD enthusiast, but also a writer. Please visit [www.TheCrumbs.org](https://www.thecrumbs.org/) and take a look at his work, free for everyone.
+#### How a new guide reaches an existing disk
+
+An instruction change has no reason to disturb the operating system. The [repackaging workflow](.github/workflows/repackage.yml) uses the source release and the checksums in [the edition list](collection/editions.json) to retrieve the original archive. It checks every part, extracts the VDI and records the disk’s SHA-256. A fresh copy goes to VirtualBox. The [ZIP release workflow](.github/workflows/release-zips.yml) looks up that edition’s successful VirtualBox run and downloads its results. It fetches the original disk again, compares its name, checksum and settings with the test record, then sends it to the [packaging script](collection/package.sh) with the new [edition guide](collection/guide.py). Extracting the disk from the new archive must produce the same checksum. This also explains why the ZIP checksums can change while the disk checksum stays the same.
+
+For a new installation of one of the four FreeBSD desktops, [Prepare desktop packages](.github/workflows/prepare.yml) keeps a powered-off checkpoint for two days. The [release workflow](.github/workflows/release.yml) accepts the number of a preparation run or finds the newest available checkpoint for the same edition on the same branch. The [distribution workflow](.github/workflows/distributions.yml) instead installs the selected project’s own system and passes a temporary ZIP to the [test job](.github/workflows/test-distributions.yml).
+
+On GhostBSD, NomadBSD and helloSystem the [verifier](editions/distributions/verify.py) opens the desktop’s own terminal and asks the guest for its account name, terminal device, session process, FreeBSD version, default gateway and boot time. The machine returns this information through a virtual serial port. The verifier reads the installed package list, asks the guest to restart, then opens a terminal again. A different boot time proves that the machine actually restarted. Finally the verifier types the shutdown command into the guest and waits for the virtual machine to power off. This test checks the route to the VirtualBox gateway. The four FreeBSD desktops also fetch a file over HTTPS.
+
+All seven editions use the same [publication script](collection/publish.sh). It compares the size and SHA-256 of every uploaded file with the local copy before publishing the release. A [final check](collection/audit.py) then downloads the ZIP directly from the public release page without signing in. It checks all six archive entries, compares the printed guide and disk information with the copies on the release page, and computes the SHA-256 of the extracted VDI. The resulting checksum must still match the disk that was packaged. For a repackaged disk, the check compares it with the original recorded by the VirtualBox run.
+
+### License
+
+The project’s original scripts, workflows, configuration and documentation use the [Unlicense](LICENSE). The operating systems and bundled applications retain their individual licenses. See the [third-party notices](THIRD-PARTY-NOTICES.txt).
