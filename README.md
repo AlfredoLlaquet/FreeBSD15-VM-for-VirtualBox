@@ -13,11 +13,11 @@ You’ll need [VirtualBox](https://www.virtualbox.org/wiki/Downloads) on a 64-bi
 | Edition | Desktop | RAM (MB) | Processors | Download size | Download |
 | --- | --- | ---: | ---: | ---: | --- |
 | FreeBSD 15.1 Xfce | Xfce with the Applications menu and Thunar file manager | 3072 | 2 | 3.59 GB | [.z01](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/releases/download/development-zip-xfce-48839505945-1/FreeBSD-15.1-Xfce-amd64.z01) · [ZIP](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/releases/download/development-zip-xfce-48839505945-1/FreeBSD-15.1-Xfce-amd64.zip) |
-| FreeBSD 15.1 GNOME | GNOME with the Activities overview and Files | 6144 | 2 | — | ZIP in preparation |
+| FreeBSD 15.1 GNOME | GNOME with the Activities overview and Files | 6144 | 2 | 3.91 GB | [.z01](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/releases/download/development-zip-gnome-48839505945-1/FreeBSD-15.1-GNOME-amd64.z01) · [ZIP](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/releases/download/development-zip-gnome-48839505945-1/FreeBSD-15.1-GNOME-amd64.zip) |
 | FreeBSD 15.1 KDE Plasma | Plasma with the Dolphin file manager and Konsole terminal | 6144 | 1 | — | ZIP in preparation |
 | FreeBSD 15.1 cwm | A keyboard-driven desktop with a panel and an on-screen system monitor | 3072 | 2 | 3.70 GB | [.z01](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/releases/download/development-zip-cwm-48839505945-1/FreeBSD-15.1-cwm-amd64.z01) · [ZIP](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/releases/download/development-zip-cwm-48839505945-1/FreeBSD-15.1-cwm-amd64.zip) |
 | GhostBSD 26.3 | MATE with Caja and GhostBSD’s update tools | 8192 | 2 | 2.81 GB | [.z01](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/releases/download/development-zip-ghostbsd-48839505945-1/GhostBSD-26.3.R15.1p6-MATE-amd64.z01) · [ZIP](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/releases/download/development-zip-ghostbsd-48839505945-1/GhostBSD-26.3.R15.1p6-MATE-amd64.zip) |
-| NomadBSD 141R-20240711 | Xfce with a separate partition for your files | 4096 | 1 | — | ZIP in preparation |
+| NomadBSD 141R-20240711 | Xfce with a separate partition for your files | 4096 | 1 | 3.27 GB | [.z01](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/releases/download/development-zip-nomadbsd-48840488263-1/NomadBSD-141R-20240711-Xfce-amd64.z01) · [ZIP](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/releases/download/development-zip-nomadbsd-48840488263-1/NomadBSD-141R-20240711-Xfce-amd64.zip) |
 | helloSystem 0.8.1 | Filer with a menu bar along the top of the screen | 4096 | 2 | 1.25 GB | [ZIP](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/releases/download/development-zip-hellosystem-48839505945-1/helloSystem-0.8.1-0H324-amd64.zip) |
 
 > This is the development branch. “ZIP in preparation” means that the public download has not yet passed all checks.
@@ -112,9 +112,9 @@ Press **Super** to open the Activities overview. Start typing the name of a prog
 
 **If the lock screen keeps asking for your password**, you can prevent the screen from going blank when the machine sits idle. After signing in, open **Settings → Power** and set **Screen Blank** to **Never**.
 
-This edition uses GNOME Shell `47.10`. The extracted disk takes up **10.9 GB** on your computer. [Release files and verification report](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/releases/tag/freebsd-15.1-gnome-46054190246-1)
+This edition uses GNOME Shell `47.10`. The extracted disk takes up **10.9 GB** on your computer. [Release files and verification report](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/releases/tag/development-zip-gnome-48839505945-1)
 
-![FreeBSD with GNOME running in VirtualBox](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/releases/download/freebsd-15.1-gnome-46054190246-1/desktop.png)
+![FreeBSD with GNOME running in VirtualBox](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/releases/download/development-zip-gnome-48839505945-1/desktop.png)
 
 ### KDE Plasma
 
@@ -161,9 +161,9 @@ Open **Applications** on the MATE panel to find a program. **Places → Home Fol
 
 Press **Super+E** to open the file manager or **Ctrl+Alt+T** to open a terminal. Save your documents in your home folder. The first time you restart the machine, they will still be there. The [NomadBSD setup program](https://nomadbsd.org/handbook/handbook.html) has already set aside space for them.
 
-NomadBSD `141R-20240711` uses FreeBSD `14.1-RELEASE-p2`. The FreeBSD Project [ended support for 14.1](https://www.freebsd.org/security/unsupported/) on March 31, 2025. The extracted disk takes up **5.25 GB** on your computer. [Release files and verification report](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/releases/tag/development-nomadbsd-46393633023-1)
+NomadBSD `141R-20240711` uses FreeBSD `14.1-RELEASE-p2`. The FreeBSD Project [ended support for 14.1](https://www.freebsd.org/security/unsupported/) on March 31, 2025. The extracted disk takes up **5.25 GB** on your computer. [Release files and verification report](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/releases/tag/development-zip-nomadbsd-48840488263-1)
 
-![NomadBSD with Xfce running in VirtualBox](docs/screenshots/nomadbsd.png)
+![NomadBSD with Xfce running in VirtualBox](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/releases/download/development-zip-nomadbsd-48840488263-1/desktop.png)
 
 ### helloSystem
 

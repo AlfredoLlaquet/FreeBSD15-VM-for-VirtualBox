@@ -38,6 +38,7 @@ All paths are relative to the root. Each entry in a grouped row has its own purp
 | `collection/verify.sh`, `collection/package.sh`, `collection/publish.sh` | Test a separate copy in VirtualBox, assemble and check the six files in the download, and verify uploaded files before making the release available. |
 | `collection/audit.py` | Download the public ZIP and its checksum list, verify all six entries, and compare the extracted VDI with the disk that passed its VirtualBox test. |
 | `collection/original-disks.json`, `collection/update_readme.py` | Preserve each original VDI’s filename and SHA-256 checksum. Update the README’s sizes and download links only after matching them to a successful public download check for that disk. |
+| `collection/MakeSplitZip.java` | Write standard split ZIP64 archives directly with Apache Commons Compress, including disks whose compressed data exceeds 4 GiB. |
 | `docs/screenshots/ghostbsd.png`, `docs/screenshots/nomadbsd.png`, `docs/screenshots/hellosystem.png` | Original GhostBSD MATE, NomadBSD Xfce, and helloSystem test screenshots. The README now links to the screenshot for each release. |
 | `editions/checkpoint.py`, `editions/get-checkpoint.sh`, `editions/export.py` | Build the base FreeBSD package checkpoint, retrieve its checked artifact, and provision and convert an overlay to VDI. |
 | `editions/host.sh`, `editions/vbox-host.sh` | Install host build tools and the pinned Oracle VirtualBox package. |
@@ -83,9 +84,11 @@ All paths are relative to the root. Each entry in a grouped row has its own purp
 - `docs/virtualbox/disk-on-sata-port-0.png` — Show the selected disk on the SATA controller and its port.
 - `docs/verification.md` — Record the independent settings walkthrough and compressed download checks.
 
+`collection/reserve-tag.sh` reserves each prerelease tag on development before obtaining the disk for packaging. If the branch has advanced, only documentation changes are allowed between the run and its tag.
+
 ## December 11, 2026 — Recovery checkpoint for the desktop collection
 
-Keep work and releases on `development`. Never alter `main` or its downloads until Alfredo authorizes promotion. NomadBSD encountered a temporary error reading the VirtualBox console as the guest powered off. The corrected test passed. All seven have passed the two-boot desktop and guest shutdown tests.
+Keep work and releases on `development`. Never alter `main` or its downloads until Alfredo authorizes promotion. All seven desktops passed startup, graphical use, reboot and shutdown. Six ZIPs passed the public download audit. The original Plasma VDI is intact, but its three-part ZIP produced a ZIP64 header warning and GitHub refused to create the release tag after the branch advanced. Preserve the existing successful Plasma test; only packaging and publication need repeating. The new writer passed a three-volume test with a 4,400,671,390-byte compressed entry and no header warnings. The next packaging job reserves its tag before downloading the disk. Package Plasma only using its successful shutdown test.
 
 | Task | Run |
 | --- | --- |
