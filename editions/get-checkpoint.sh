@@ -1,11 +1,12 @@
 #!/usr/bin/env bash
 set -euo pipefail
 name="packages-$EDITION"
+branch=${GITHUB_REF_NAME:?}
 id=${SOURCE_RUN:-}
 if [[ -z $id ]]; then
   # A single-edition preparation may be newer than the last four-edition run.
-  # Select the newest available checkpoint for this edition on main.
-  runs=$(gh run list --workflow prepare.yml --branch main --limit 100 --json databaseId,status)
+  # Select the newest available checkpoint for this edition on the current branch.
+  runs=$(gh run list --workflow prepare.yml --branch "$branch" --limit 100 --json databaseId,status)
   id=$(gh api --method GET "repos/$GITHUB_REPOSITORY/actions/artifacts" -f name="$name" -F per_page=100 |
     jq -r --arg name "$name" --argjson runs "$runs" '
       [.artifacts[] | select(.name == $name and .expired == false)
@@ -20,6 +21,10 @@ if [[ -z $id ]]; then
   fi
 fi
 [[ $id =~ ^[0-9]+$ ]]
+gh api "repos/$GITHUB_REPOSITORY/actions/runs/$id" |
+  jq -e --arg branch "$branch" --arg repository "$GITHUB_REPOSITORY" '
+    .head_branch == $branch and .head_repository.full_name == $repository and
+    .path == ".github/workflows/prepare.yml"' >/dev/null
 echo "Reading the $EDITION checkpoint from preparation run $id"
 echo "PREPARE_RUN=$id" >> "$GITHUB_ENV"
 mkdir -p "$RUNNER_TEMP/checkpoint"

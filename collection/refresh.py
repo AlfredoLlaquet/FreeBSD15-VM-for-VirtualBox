@@ -39,6 +39,29 @@ def fetch(settings, folder):
     return disk
 
 
+# These are the earlier 4096 MB tests of these same disks. Keep their dates and provenance distinct.
+LOWER_MEMORY = {
+    "freebsd-15.1-plasma-46053271573-1": "6f8ae50d57260b4b143c4eb94c00c41dda53348d11daa90bcb49444b92876939",
+    "freebsd-15.1-gnome-46054190246-1": "021f97ac74b8624263a9770b52d9dc38249c19fa47a1d969e3c3e77bfe802678"
+}
+
+
+def earlier_memory_test(settings, proof):
+    tag = settings["original"]
+    if tag not in LOWER_MEMORY:
+        return
+    repo = os.environ["GITHUB_REPOSITORY"]
+    url = f"https://github.com/{repo}/releases/download/{tag}/4096-MiB.txt"
+    path = proof / "4096-MB.txt"
+    run("curl", "--fail", "--silent", "--show-error", "--location", "--retry", "5",
+        "--proto", "=https", "--proto-redir", "=https", "--output", path, url)
+    if digest(path) != LOWER_MEMORY[tag]:
+        raise RuntimeError("The original lower-memory test record has changed.")
+    path.write_text(f"Earlier 4096 MB trial on this disk. Source: {url}\n"
+                    "The normal configuration and current test appear in verification.txt.\n\n"
+                    + path.read_text())
+
+
 def main():
     task, edition = sys.argv[1:]
     settings = json.loads(Path("collection/editions.json").read_text())[edition]
@@ -58,6 +81,7 @@ def main():
         elif task == "package":
             if json.loads(identity.read_text()) != original:
                 raise SystemExit("The tested disk or its VirtualBox settings have changed.")
+            earlier_memory_test(settings, proof)
             os.environ["SOURCE_RELEASE"] = settings["original"]
             run("bash", "collection/package.sh", edition, disk, proof, root / "release")
         else:

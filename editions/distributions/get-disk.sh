@@ -37,13 +37,15 @@ for ((attempt=0; attempt<120; attempt++)); do
   if has_disk <<< "$assets"; then
     gh run download "$id" --name "$name" --dir "$RUNNER_TEMP/archive"
     cd "$RUNNER_TEMP/archive"
-    sha256sum -c parts.sha256
-    parts=(*.7z.001)
-    [[ ${#parts[@]} = 1 && -f ${parts[0]} ]]
-    disk=${parts[0]%.7z.001}.vdi
-    7z x -bd "${parts[0]}" "$disk"
-    sha256sum -c VDI.sha256
-    test -f "$disk"
+    disks=(*.vdi)
+    [[ ${#disks[@]} = 1 && -f ${disks[0]} ]]
+    disk=${disks[0]}
+    recorded=$(cat SHA256SUMS)
+    actual=$(sha256sum -- "$disk")
+    if [[ $recorded != "$actual" ]]; then
+      echo "The downloaded installation does not match its recorded disk name and checksum." >&2
+      exit 1
+    fi
     printf 'DISK=%s\nPREPARE_RUN=%s\n' "$PWD/$disk" "$id" >> "$GITHUB_ENV"
     exit 0
   fi

@@ -20,7 +20,7 @@ permissions:
   contents: read
 jobs:
   prepare:
-    if: github.ref_name == 'development' && !contains(github.event.head_commit.message, '[verify disks]')
+    if: github.ref_name == 'development' && (github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[build disks]'))
     runs-on: ubuntu-24.04
     timeout-minutes: 120
     env:
@@ -54,21 +54,26 @@ jobs:
           esac
           cd "$RUNNER_TEMP"
           /usr/bin/python3 -u "$GITHUB_WORKSPACE/editions/distributions/build.py" "$EDITION" media "$name.vdi"
+          # GitHub compresses this short-lived transfer as a single ZIP. Only the
+          # verified copy of the complete package goes on a release page.
           mkdir archive
-          sha256sum "$name.vdi" > archive/VDI.sha256
-          qemu-img info --output=json "$name.vdi" > archive/disk.json
-          7z a -bd -t7z -mx=3 -mmt=2 -v1800m "archive/$name.7z" "$name.vdi"
-          7z t -bd "archive/$name.7z.001"
-          digest=$(7z x -so "archive/$name.7z.001" "$name.vdi" | sha256sum | cut -d' ' -f1)
-          test "$digest" = "$(cut -d' ' -f1 archive/VDI.sha256)"
+          mv "$name.vdi" archive/
           cd archive
-          sha256sum -- *.7z.* > parts.sha256
-      - name: Keep the disk for VirtualBox
+          sha256sum "$name.vdi" > SHA256SUMS
+          cp "$GITHUB_WORKSPACE/LICENSE" "$GITHUB_WORKSPACE/THIRD-PARTY-NOTICES.txt" .
+          (cd "$GITHUB_WORKSPACE" && python3 collection/guide.py "$EDITION" "$name.vdi") > START-HERE.txt
+          {
+            echo "This is an installation checkpoint awaiting VirtualBox tests."
+            echo "Installation commit: $GITHUB_SHA"
+            qemu-img info "$name.vdi"
+            cat SHA256SUMS
+          } > IMAGE-INFO.txt
+      - name: Transfer the installation to the VirtualBox test job
         uses: actions/upload-artifact@v7
         with:
           name: disk-${{ matrix.edition }}
           path: ${{ runner.temp }}/archive/
-          compression-level: 0
+          compression-level: 3
           retention-days: 2
       - name: Keep installation diagnostics
         if: failure()

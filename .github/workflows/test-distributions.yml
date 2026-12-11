@@ -19,7 +19,6 @@ on:
       - .github/workflows/test-distributions.yml
       - editions/distributions/get-disk.sh
       - editions/distributions/verify.py
-      - editions/distributions/publish.sh
 permissions:
   actions: read
   contents: write
@@ -35,43 +34,28 @@ jobs:
     env:
       EDITION: ${{ matrix.edition }}
       SOURCE_RUN: ${{ inputs.source_run }}
-      MVM_TEST_CPUS: ${{ matrix.edition == 'nomadbsd' && '1' || '2' }}
+      COLLECTION_HOST_READY: '1'
     steps:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
       - run: bash editions/host.sh
-      - name: Read the disk and check the complete archive
+      - name: Check the installation from the preparation job
         env:
           GH_TOKEN: ${{ github.token }}
         run: bash editions/distributions/get-disk.sh
-      - name: Install VirtualBox 7.2.22
-        run: bash editions/vbox-host.sh
-      - name: Test the desktop on a disposable disk copy
+      - name: Test the desktop and restart a copy in VirtualBox
+        run: bash collection/verify.sh "$EDITION" "$DISK" "$RUNNER_TEMP/evidence"
+      - name: Check the original disk and the copy in the completed archive
         run: |
-          evidence="$RUNNER_TEMP/evidence"
-          if ! /usr/bin/python3 -u editions/distributions/verify.py "$EDITION" "$DISK" "$evidence"; then
-            [[ $MVM_TEST_CPUS != 1 ]] || exit 1
-            grep -Fq 'Guru Meditation -2701 (VERR_VMM_RING0_ASSERTION)' "$evidence/VBox.log" || exit 1
-            mv "$evidence" "$RUNNER_TEMP/host-assertion"
-            MVM_TEST_CPUS=1 /usr/bin/python3 -u editions/distributions/verify.py "$EDITION" "$DISK" "$evidence"
-          fi
-      - name: Make the verified VDI available as a single download
-        id: trial
-        uses: actions/upload-artifact@v7
-        with:
-          path: ${{ env.DISK }}
-          archive: false
-          if-no-files-found: error
-          retention-days: 30
-      - name: Match the direct download to the verified disk
-        env:
-          UPLOADED_DIGEST: ${{ steps.trial.outputs.artifact-digest }}
-        run: test "${UPLOADED_DIGEST#sha256:}" = "$(cut -d' ' -f1 "$RUNNER_TEMP/archive/VDI.sha256")"
-      - name: Publish the checked VDI as a development prerelease
+          (cd "$RUNNER_TEMP/archive" && sha256sum -c SHA256SUMS)
+          bash collection/package.sh "$EDITION" "$DISK" "$RUNNER_TEMP/evidence" "$RUNNER_TEMP/release"
+      - name: Check the uploaded files before publishing
         env:
           GH_TOKEN: ${{ github.token }}
-        run: bash editions/distributions/publish.sh
+        run: |
+          tag="development-$EDITION-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          bash collection/publish.sh "$EDITION" "$RUNNER_TEMP/release" "$tag"
       - name: Save the monitor screenshots and verification record
         if: always()
         uses: actions/upload-artifact@v7
@@ -79,6 +63,6 @@ jobs:
           name: evidence-${{ matrix.edition }}
           path: |
             ${{ runner.temp }}/evidence/
-            ${{ runner.temp }}/host-assertion/
+            ${{ runner.temp }}/host-retries/
           if-no-files-found: ignore
           retention-days: 7
