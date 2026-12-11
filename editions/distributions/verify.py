@@ -144,11 +144,16 @@ def main():
             stamps = [re.search(r"sec = (\d+),", record) for record in (first, second)]
             if any(s is None for s in stamps) or stamps[0][1] == stamps[1][1]:
                 raise RuntimeError("The guest boot time did not change")
+            line(keyboard, "su root -c '/sbin/shutdown -p now'")
+            time.sleep(2)
+            line(keyboard, "CheckOut_TheCrumbs.org")
+            keyboard.wait_for_shutdown()
     vbox_version = subprocess.check_output(["VBoxManage", "--version"], text=True).strip()
     (evidence / "verification.txt").write_text(
         f"{disk.name}\nVirtualBox {vbox_version} used {ram} MB of memory and "
         f"{cpus} virtual processor{'s' if cpus != '1' else ''}.\n\n"
-        f"First graphical terminal:\n{first}\n\nAfter a guest-requested reboot:\n{second}\n")
+        f"First graphical terminal:\n{first}\n\nAfter a guest-requested reboot:\n{second}\n"
+        "The guest ran shutdown -p now. VirtualBox then reported Powered Off.\n")
     print((evidence / "verification.txt").read_text(), flush=True)
 
 

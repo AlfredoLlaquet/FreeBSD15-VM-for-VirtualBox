@@ -65,3 +65,5 @@ Use the original release files and verify their SHA-256 checksums. Test only a d
 - `collection/editions.json` lists the original download, checksums and hardware settings for each desktop.
 - `collection/refresh.py` authenticates the download and compares the disk before and after the test.
 - `collection/verify.sh` selects the appropriate VirtualBox checks, runs them and checks the results.
+
+The final test asks the guest to shut down after the second boot and waits for VirtualBox to report Powered Off. A host-side power cut does not satisfy this check. See `editions/vbox.py`, `editions/check.py` and `editions/distributions/verify.py`.

@@ -266,6 +266,10 @@ def verify(args, guest, keyboard, evidence):
                 user(f'b=$(sysctl -n kern.boottime); [ -n "$b" ] && [ "$b" != {shlex.quote(start)} ] && echo "$b"'), 800)
     greeter()
     save(f"Reboot returned to graphical login. First boot {start}. Second boot {new}.")
+    if args.backend == "virtualbox":
+        guest.root("/sbin/shutdown -p now", 90)
+        keyboard.wait_for_shutdown()
+        save("The guest ran shutdown -p now. VirtualBox then reported Powered Off.")
 
 
 def main():

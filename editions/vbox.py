@@ -15,11 +15,29 @@ class Keyboard:
     def __init__(self, name):
         self.name = name
 
-    def check_running(self):
+    def state(self):
         info = vbox("showvminfo", self.name, "--machinereadable").stdout
-        for state in ('stuck', 'aborted', 'poweroff', 'guru_meditation'):
-            if f'VMState="{state}"' in info:
-                raise RuntimeError(f"VirtualBox stopped the VM in state {state}. See VBox.log.")
+        for line in info.splitlines():
+            if line.startswith("VMState="):
+                return line.partition("=")[2].strip('"')
+        raise RuntimeError("VirtualBox did not report the machine state.")
+
+    def check_running(self):
+        state = self.state()
+        if state in ("stuck", "aborted", "poweroff", "guru_meditation"):
+            raise RuntimeError(f"VirtualBox stopped the VM in state {state}. See VBox.log.")
+
+    def wait_for_shutdown(self, seconds=180):
+        # A forced power-off in the context manager's cleanup cannot pass this check.
+        deadline = time.monotonic() + seconds
+        while time.monotonic() < deadline:
+            state = self.state()
+            if state == "poweroff":
+                return
+            if state in ("stuck", "aborted", "guru_meditation"):
+                raise RuntimeError(f"The guest failed to shut down. VirtualBox reported {state}.")
+            time.sleep(2)
+        raise TimeoutError("VirtualBox did not report Powered Off after the guest requested shutdown.")
 
     def key(self, *names):
         codes = {"ret": "1c", "esc": "01", "backspace": "0e", "tab": "0f", "spc": "39", "shift": "2a", "ctrl": "1d", "t": "14",
