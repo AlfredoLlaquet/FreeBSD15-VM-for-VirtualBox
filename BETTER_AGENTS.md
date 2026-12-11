@@ -83,6 +83,8 @@ All paths are relative to the root. Each entry in a grouped row has its own purp
 
 - **December 11, 2026. Reading the final power state.** The NomadBSD shutdown test reached the point where VirtualBox was releasing the old console. A simultaneous state query returned `VBOX_E_INVALID_OBJECT_STATE`. The same VirtualBox host also reported that its console object was not ready during the OpenBSD collection’s shutdown test. The verifier now waits and asks for the state again in either case. Other errors still fail, and only an explicit Powered Off result passes.
 
+- **December 11, 2026. Recognizing a successful sign-in.** The README now describes what is visible in the verified GhostBSD, NomadBSD and helloSystem screenshots. Their accounts and disks are unchanged.
+
 ## December 11, 2026 — Recovery checkpoint for the desktop collection
 
 All changes and new download links are on `development`. All seven editions passed startup, graphical use, reboot and shutdown in VirtualBox. Every public ZIP was downloaded and checked independently. The extracted VDIs matched all seven original SHA-256 values, including the 14,966,522,368-byte Plasma disk recovered from its three-part ZIP64 archive. All seven graphical setup walkthroughs passed. There are no pending FreeBSD releases or tests.

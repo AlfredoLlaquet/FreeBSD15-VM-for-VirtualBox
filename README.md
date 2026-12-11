@@ -71,9 +71,9 @@ Select your machine in VirtualBox Manager and **click Start**. A new window show
 | Edition | What happens when you start the machine |
 | --- | --- |
 | FreeBSD Xfce, GNOME, KDE Plasma and cwm | At the sign-in screen, enter `desktop` and press **Enter**. Type `OpenSesame` and press **Enter** again. |
-| GhostBSD | You’ll see the MATE desktop. GhostBSD signs you in automatically as `desktop`. |
-| NomadBSD | You’ll see the Xfce desktop. NomadBSD signs you in automatically as `nomad`. |
-| helloSystem | You’ll see a menu bar at the top and the Filer window or desktop underneath. helloSystem signs you in automatically as `desktop`. |
+| GhostBSD | GhostBSD signs you in as `desktop`. When the mountain wallpaper appears, you’ll see **Applications**, **Places** and **System** in the upper left. |
+| NomadBSD | NomadBSD signs you in as `nomad`. The desktop has a black background, a panel along the top and a row of application icons at the bottom. |
+| helloSystem | helloSystem signs you in as `desktop`. You’ll see a menu bar across the top and **Trash** in the lower right. No window needs to be open. |
 
 If an automatic sign-in ever stops at a login screen, use the username in the table and the initial password `OpenSesame`. The initial passwords are public. To change them on your copy, first open a terminal.
 
