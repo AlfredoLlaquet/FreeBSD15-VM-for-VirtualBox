@@ -12,11 +12,11 @@ from PIL import Image
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from vbox import machine
 
-# RAM in MiB, login, installed user process, and FreeBSD base.
+# Login, installed user process, and FreeBSD base.
 PROFILES = {
-    "ghostbsd": (8192, "desktop", "mate-panel", "15.1"),
-    "nomadbsd": (4096, "nomad", "xfce4-panel", "14.1"),
-    "hellosystem": (4096, "desktop", "Filer", "13.1"),
+    "ghostbsd": ("desktop", "mate-panel", "15.1"),
+    "nomadbsd": ("nomad", "xfce4-panel", "14.1"),
+    "hellosystem": ("desktop", "Filer", "13.1"),
 }
 
 
@@ -46,7 +46,7 @@ def capture(keyboard, destination):
             time.sleep(2)
 
 
-def report(keyboard, serial, commands):
+def report(keyboard, serial, commands, seconds=6):
     token = secrets.token_hex(6)
     path = f"/tmp/vdi-{token}"
     line(keyboard, f"echo BEGIN-{token} > {path}")
@@ -56,7 +56,7 @@ def report(keyboard, serial, commands):
     line(keyboard, f"su root -c 'cat {path} > /dev/cuau0'")
     time.sleep(2)
     line(keyboard, "CheckOut_TheCrumbs.org")
-    for _ in range(6):
+    for _ in range(seconds):
         data = serial.read_text(errors="replace").replace("\r", "") if serial.exists() else ""
         match = re.search(rf"BEGIN-{token}\n(.*?)\nEND-{token}", data, re.S)
         if match:
@@ -66,7 +66,7 @@ def report(keyboard, serial, commands):
 
 
 def probe(keyboard, evidence, serial, edition, boot):
-    _, user, session, version = PROFILES[edition]
+    user, session, version = PROFILES[edition]
     shot = evidence / f"screen-{boot}.png"
     deadline = time.monotonic() + 540
     time.sleep(45)
@@ -106,7 +106,17 @@ def probe(keyboard, evidence, serial, edition, boot):
                 raise RuntimeError("The guest has no verified IPv4 default route:\n" + info)
             if boot == 1:
                 shot.replace(evidence / "desktop.png")
-            capture(keyboard, evidence / f"terminal-{boot}.png")
+                # This command reads the installed package database without refreshing it.
+                # A long list needs more time to travel over the guest serial port.
+                inventory = report(keyboard, serial, [
+                    "/usr/local/sbin/pkg query '%n-%v' && echo INVENTORY-COMPLETE"
+                ], seconds=180)
+                entries = inventory.splitlines()
+                if len(entries) < 2 or entries[-1] != "INVENTORY-COMPLETE":
+                    raise RuntimeError("The installed package list is incomplete: " + inventory[-500:])
+                (evidence / "PACKAGES.txt").write_text("\n".join(sorted(entries[:-1])) + "\n")
+            line(keyboard, "clear; id -un; tty; freebsd-version -u; /sbin/route -n get -inet default")
+            capture(keyboard, evidence / ("terminal.png" if boot == 1 else "terminal-2.png"))
             return info
         capture(keyboard, evidence / f"attempt-{boot}.png")
         keyboard.key("esc")
@@ -115,8 +125,7 @@ def probe(keyboard, evidence, serial, edition, boot):
 
 
 def main():
-    edition, filename, output = sys.argv[1:]
-    ram, _, _, _ = PROFILES[edition]
+    edition, filename, output, ram = sys.argv[1:]
     evidence = Path(output).resolve()
     evidence.mkdir(parents=True, exist_ok=True)
     serial = evidence / "serial.log"
@@ -124,7 +133,7 @@ def main():
     cpus = os.environ.get("MVM_TEST_CPUS", "2")
     with tempfile.TemporaryDirectory(dir=disk.parent) as scratch:
         with machine(disk, "FreeBSD", ram, Path(scratch), None, evidence,
-                     graphics="vmsvga", serial=serial) as keyboard:
+                     serial=serial) as keyboard:
             first = probe(keyboard, evidence, serial, edition, 1)
             print(first, flush=True)
             line(keyboard, "su root -c '/sbin/shutdown -r now'")
@@ -137,8 +146,8 @@ def main():
                 raise RuntimeError("The guest boot time did not change")
     vbox_version = subprocess.check_output(["VBoxManage", "--version"], text=True).strip()
     (evidence / "verification.txt").write_text(
-        f"{disk.name}\nVirtualBox {vbox_version}, {ram} MiB, {cpus} CPU(s), BIOS, VMSVGA, "
-        "128 MiB video, 3D off, USB Tablet, AHCI disk 0, Intel 82540EM NAT.\n\n"
+        f"{disk.name}\nVirtualBox {vbox_version} used {ram} MB of memory and "
+        f"{cpus} virtual processor{'s' if cpus != '1' else ''}.\n\n"
         f"First graphical terminal:\n{first}\n\nAfter a guest-requested reboot:\n{second}\n")
     print((evidence / "verification.txt").read_text(), flush=True)
 

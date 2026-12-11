@@ -64,7 +64,7 @@ def processes(programs):
 
 
 def verify(args, guest, keyboard, evidence):
-    record = [f"{args.system} / {args.edition} / {args.memory} MiB / {args.backend}"]
+    record = [f"{args.system} / {args.edition} / {args.memory} MB / {args.backend}"]
     def save(message):
         record.append(message)
         (evidence / "verification.txt").write_text("\n".join(record) + "\n")

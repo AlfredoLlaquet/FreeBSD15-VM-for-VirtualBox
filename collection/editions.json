@@ -1,0 +1,100 @@
+{
+  "xfce": {
+    "name": "FreeBSD 15.1 with Xfce",
+    "memory": 3072,
+    "processors": 2,
+    "efi": false,
+    "graphics": "VMSVGA",
+    "video": 128,
+    "os": "FreeBSD",
+    "original": "freebsd-15.1-xfce-46054179766-1",
+    "parts": {
+      "FreeBSD-15.1-Xfce-amd64.7z.001": "827a124ca997bf0701049dd50902248ee02ba87bfb65f75ebf87fd8c93f6c562",
+      "FreeBSD-15.1-Xfce-amd64.7z.002": "738f8f1cd168d22c8c2da4e18a5330d08c0bc95830ab9e68bae626636e7937e0"
+    }
+  },
+  "gnome": {
+    "name": "FreeBSD 15.1 with GNOME",
+    "memory": 6144,
+    "processors": 2,
+    "efi": false,
+    "graphics": "VMSVGA",
+    "video": 128,
+    "os": "FreeBSD",
+    "original": "freebsd-15.1-gnome-46054190246-1",
+    "parts": {
+      "FreeBSD-15.1-GNOME-amd64.7z.001": "1cadff7074e986aa9f737daa46656bcd8dc754165eaa8f8c323cca60dfe4061a",
+      "FreeBSD-15.1-GNOME-amd64.7z.002": "8382caf34980ad1ae739fd3a68aae9397e8edb8f924839bc4729815084cbcf60"
+    }
+  },
+  "plasma": {
+    "name": "FreeBSD 15.1 with KDE Plasma",
+    "memory": 6144,
+    "processors": 1,
+    "efi": false,
+    "graphics": "VMSVGA",
+    "video": 128,
+    "os": "FreeBSD",
+    "original": "freebsd-15.1-plasma-46053271573-1",
+    "parts": {
+      "FreeBSD-15.1-Plasma-amd64.7z.001": "eb4fcbbdbb1c7c43abcffb5d20f4ac45be4580b2481842eee20752c1511f1ad9",
+      "FreeBSD-15.1-Plasma-amd64.7z.002": "11f112934c06e9018d301d16e4c33b70ff2dde48971d6c00573f99cf8ce27eb6",
+      "FreeBSD-15.1-Plasma-amd64.7z.003": "f709d6d663bbe772eccf0745fb4e500c54b5b0c8b71feb8d19436b56751e213a"
+    }
+  },
+  "cwm": {
+    "name": "FreeBSD 15.1 with cwm",
+    "memory": 3072,
+    "processors": 2,
+    "efi": false,
+    "graphics": "VMSVGA",
+    "video": 128,
+    "os": "FreeBSD",
+    "original": "freebsd-15.1-cwm-46050044052-1",
+    "parts": {
+      "FreeBSD-15.1-cwm-amd64.7z.001": "2a0ebbaeb0e1a3a05790e105ef370abefd0d304c90c1f361cfc4cae3844fb06a",
+      "FreeBSD-15.1-cwm-amd64.7z.002": "8ebf91aa72bcf7620f3d1ebd24919efa6f69ee2b2d1e459d4b20eba63e4ad749"
+    }
+  },
+  "ghostbsd": {
+    "name": "GhostBSD 26.3.R15.1p6 with MATE",
+    "memory": 8192,
+    "processors": 2,
+    "efi": false,
+    "graphics": "VMSVGA",
+    "video": 128,
+    "os": "FreeBSD",
+    "original": "development-ghostbsd-46395902428-1",
+    "parts": {
+      "GhostBSD-26.3.R15.1p6-MATE-amd64.7z.001": "640b9f8a18c8577ba1fd85b87beb984aee1c09815c807b81c87b7e402829f2d7",
+      "GhostBSD-26.3.R15.1p6-MATE-amd64.7z.002": "92634d0ad01309c57ba46d6bd361477249cf5ea6d2e361a18f18fa5d9cb28389"
+    }
+  },
+  "nomadbsd": {
+    "name": "NomadBSD 141R-20240711 with Xfce",
+    "memory": 4096,
+    "processors": 1,
+    "efi": false,
+    "graphics": "VMSVGA",
+    "video": 128,
+    "os": "FreeBSD",
+    "original": "development-nomadbsd-46393633023-1",
+    "parts": {
+      "NomadBSD-141R-20240711-Xfce-amd64.7z.001": "498d01017cf84accb9bc57c5492b04f5b7c4b27ad6913c326cc8b698e8624aec",
+      "NomadBSD-141R-20240711-Xfce-amd64.7z.002": "031a2c3e4227bcd0303a574a73da69fecd8057ad3d399ab29803f7c5e1dcbdb2"
+    }
+  },
+  "hellosystem": {
+    "name": "helloSystem 0.8.1 (build 0H324)",
+    "memory": 4096,
+    "processors": 2,
+    "efi": false,
+    "graphics": "VMSVGA",
+    "video": 128,
+    "os": "FreeBSD",
+    "original": "development-hellosystem-46482003026-1",
+    "parts": {
+      "helloSystem-0.8.1-0H324-amd64.7z.001": "8c9409bf66d1c5c356874a4d948013a2493eb7661f06541f61c982c901b83c7c"
+    }
+  }
+}

@@ -39,9 +39,10 @@ class Keyboard:
 
 
 @contextlib.contextmanager
-def machine(disk, system, memory, temp, port, evidence, *, graphics="vboxvga", serial=None):
+def machine(disk, system, memory, temp, port, evidence, *, serial=None):
     # Register only an independent copy. VirtualBox can update the VDI header
     # of even an immutable parent when it first registers a qemu-img export.
+    graphics = os.environ.get("MVM_TEST_GRAPHICS", "VMSVGA").lower()
     copy = temp / "desktop-test.vdi"
     subprocess.run(["cp", "--reflink=auto", "--sparse=always", "--", str(disk), str(copy)], check=True)
     name = "MVM-" + system

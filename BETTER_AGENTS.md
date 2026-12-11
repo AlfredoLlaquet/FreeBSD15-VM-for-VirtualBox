@@ -1,4 +1,4 @@
-In this file, the assistant must maintain the change history, record the decisions made, keep an up-to-date map of all repository files explaining their purpose, explain the directives to be followed, and document how new decisions translate into new or updated directives and files. This documentation file can grow as much as convenience requires.
+In this file, the agents must maintain the change history, record the decisions made, keep an up-to-date map of all repository files explaining their purpose, explain the directives to be followed, and document how new decisions translate into new or updated directives and files. This documentation file can grow as much as convenience requires.
 
 # Maintaining the VirtualBox desktop collection
 
@@ -56,3 +56,12 @@ All paths are relative to the root. Each entry in a grouped row has its own purp
 - **November 30, helloSystem graphical login and download.** The native installer carried over the live system’s disabled SLiM service. Enable it on the installed disk and exercise Filer’s Open Terminal command using the PC keyboard’s left Alt key. Also offer a raw public VDI when it fits GitHub’s limit of 2 GiB per release asset. Check its uploaded length and digest alongside the archive.
 - **November 30, helloSystem window manager.** With 3D off, the release’s LLVM renderer aborted KWin on an emulated display while Filer still drew the wallpaper. Disabling compositing restored the native menu bar, window manager, and QTerminal. Record and require the signed-in user’s `kwin_x11`, `Filer`, and `Menu` processes on both VirtualBox boots.
 - **November 30, verified helloSystem handoff.** The 0H324 disk booted twice in VirtualBox 7.2.22 with 4 GiB and two CPUs. On each boot Filer opened QTerminal as `desktop`, KWin and Menu were running, and DHCP supplied the NAT route. Published the 1,818,427,904-byte VDI and its single-volume archive. Updated the README’s chooser, setup, sign-in, daily use, and Nerd Section, added the actual VirtualBox desktop capture, and credited the upstream release in the third-party notices.
+
+## December 11, 2026 — Test the existing disks before packaging them
+
+Use the original release files and verify their SHA-256 checksums. Test only a disposable copy with the settings readers will enter in VirtualBox. Keep the results and the unchanged disk's SHA-256 checksum together so a different disk cannot inherit the report.
+
+- `.github/workflows/repackage.yml` runs the requested checks on development.
+- `collection/editions.json` lists the original download, checksums and hardware settings for each desktop.
+- `collection/refresh.py` authenticates the download and compares the disk before and after the test.
+- `collection/verify.sh` selects the appropriate VirtualBox checks, runs them and checks the results.
