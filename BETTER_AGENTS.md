@@ -99,6 +99,7 @@ The next run uses saved revision `29bc164d92b8`. Package the verified Plasma dis
 | Targeted shutdown retry | [48839821684](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/actions/runs/48839821684) |
 | ZIP creation and anonymous download audit | [48839505945](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/actions/runs/48839505945) |
 | ZIP audit for the targeted retry | [48840488263](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/actions/runs/48840488263) |
+| Plasma ZIP64 publication and public download | [48843996866](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/actions/runs/48843996866) |
 
 **How to resume.** Check the individual edition jobs in the table. Preserve successful results. For an unfinished edition, use the job log and diagnostics before repeating a test. Test copies only. Never rebuild a guest to change packaging. An edition is ready when the release job downloads its public ZIP and matches the original disk checksum. Run `python3 collection/update_readme.py AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox` to fill verified links and sizes in the README. Review the diff on development. The working checklist is the download table and [independent verification record](docs/verification.md).
 
