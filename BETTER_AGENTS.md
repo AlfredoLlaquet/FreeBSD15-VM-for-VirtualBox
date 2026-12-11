@@ -85,7 +85,7 @@ All paths are relative to the root. Each entry in a grouped row has its own purp
 
 ## December 11, 2026 — Recovery checkpoint for the desktop collection
 
-All seven installed desktops passed their VirtualBox checks. All seven public ZIPs passed extraction and comparison with the original VDI, including the three-part Plasma ZIP64 archive. The only remaining FreeBSD work is the independent local reread of the Plasma download. No further FreeBSD workflow is needed. Keep all work on `development` and leave `main` unchanged.
+All changes and new download links are on `development`. All seven editions passed startup, graphical use, reboot and shutdown in VirtualBox. Every public ZIP was downloaded and checked independently. The extracted VDIs matched all seven original SHA-256 values, including the 14,966,522,368-byte Plasma disk recovered from its three-part ZIP64 archive. All seven graphical setup walkthroughs passed. There are no pending FreeBSD releases or tests.
 
 | Task | Run |
 | --- | --- |
@@ -96,6 +96,6 @@ All seven installed desktops passed their VirtualBox checks. All seven public ZI
 | ZIP audit for the targeted retry | [48840488263](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/actions/runs/48840488263) |
 | Plasma ZIP64 publication and public download | [48843996866](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/actions/runs/48843996866) |
 
-**How to resume.** Check the individual edition jobs in the table. Preserve successful results. For an unfinished edition, use the job log and diagnostics before repeating a test. Test copies only. Never rebuild a guest to change packaging. An edition is ready when the release job downloads its public ZIP and matches the original disk checksum. Run `python3 collection/update_readme.py AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox` to fill verified links and sizes in the README. Review the diff on development. The working checklist is the download table and [independent verification record](docs/verification.md).
+**How to resume.** The [README download table](README.md#choose-your-desktop) links to the ZIPs that readers can try. The [independent verification record](docs/verification.md) gives the checksums, walkthrough results and release links. The original filenames, disk checksums, hardware settings and older archive checksums are in `collection/original-disks.json` and `collection/editions.json`. The table above includes earlier failed attempts so future maintainers can trace the fixes without repeating them. No workflow remains to be run for these downloads.
 
-Original download checksums and hardware settings are in `collection/editions.json`. The enduring VDI identities are in `collection/original-disks.json`. Successful proof artifacts live on GitHub Actions for 30 days. After that, the same source disks can be retested without reinstalling.
+Leave `main` and its downloads unchanged during local testing. If Alfredo later requests promotion, verify the release links, keep only the compressed disk downloads, and follow the promotion instructions in this file. Approval of these unchanged disks requires no rebuild.
