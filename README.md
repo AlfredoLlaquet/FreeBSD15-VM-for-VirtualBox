@@ -12,10 +12,10 @@ You’ll need [VirtualBox](https://www.virtualbox.org/wiki/Downloads) on a 64-bi
 
 | Edition | Desktop | RAM (MB) | Processors | Download size | Download |
 | --- | --- | ---: | ---: | ---: | --- |
-| FreeBSD 15.1 Xfce | Xfce with the Applications menu and Thunar file manager | 3072 | 2 | — | ZIP in preparation |
+| FreeBSD 15.1 Xfce | Xfce with the Applications menu and Thunar file manager | 3072 | 2 | 3.59 GB | [.z01](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/releases/download/development-zip-xfce-48839505945-1/FreeBSD-15.1-Xfce-amd64.z01) · [ZIP](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/releases/download/development-zip-xfce-48839505945-1/FreeBSD-15.1-Xfce-amd64.zip) |
 | FreeBSD 15.1 GNOME | GNOME with the Activities overview and Files | 6144 | 2 | — | ZIP in preparation |
 | FreeBSD 15.1 KDE Plasma | Plasma with the Dolphin file manager and Konsole terminal | 6144 | 1 | — | ZIP in preparation |
-| FreeBSD 15.1 cwm | A keyboard-driven desktop with a panel and an on-screen system monitor | 3072 | 2 | — | ZIP in preparation |
+| FreeBSD 15.1 cwm | A keyboard-driven desktop with a panel and an on-screen system monitor | 3072 | 2 | 3.70 GB | [.z01](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/releases/download/development-zip-cwm-48839505945-1/FreeBSD-15.1-cwm-amd64.z01) · [ZIP](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/releases/download/development-zip-cwm-48839505945-1/FreeBSD-15.1-cwm-amd64.zip) |
 | GhostBSD 26.3 | MATE with Caja and GhostBSD’s update tools | 8192 | 2 | 2.81 GB | [.z01](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/releases/download/development-zip-ghostbsd-48839505945-1/GhostBSD-26.3.R15.1p6-MATE-amd64.z01) · [ZIP](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/releases/download/development-zip-ghostbsd-48839505945-1/GhostBSD-26.3.R15.1p6-MATE-amd64.zip) |
 | NomadBSD 141R-20240711 | Xfce with a separate partition for your files | 4096 | 1 | — | ZIP in preparation |
 | helloSystem 0.8.1 | Filer with a menu bar along the top of the screen | 4096 | 2 | 1.25 GB | [ZIP](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/releases/download/development-zip-hellosystem-48839505945-1/helloSystem-0.8.1-0H324-amd64.zip) |
@@ -44,6 +44,10 @@ On a **FreeBSD host**, you can extract any edition from a terminal. If you don�
 10. Back in the **Hard Disk Selector**, select that disk and click **Choose**.
 11. **Click Finish.** Your new machine appears in VirtualBox Manager. Leave the machine powered off while you set up its hardware.
 
+The FreeBSD Xfce example shows the existing disk selected. **Finish** is in the lower right corner.
+
+![VirtualBox with the existing FreeBSD Xfce disk selected and Finish visible](docs/virtualbox/choose-existing-disk.png)
+
 ## Configure your virtual machine
 
 1. Select the machine you just created. Click **Settings** and open **Storage**.
@@ -55,6 +59,10 @@ On a **FreeBSD host**, you can extract any edition from a terminal. If you don�
 7. Open **Display → Screen**. Select **VMSVGA** for **Graphics Controller**. Set **Video Memory** to **128 MB**. Leave **3D Acceleration** unchecked.
 8. Open **Network → Adapter 1**. Check **Enable Network Adapter**. Choose **NAT** in the **Attached to** list and **Intel PRO/1000 MT Desktop (82540EM)** for **Adapter Type**. Check **Virtual Cable Connected**.
 9. **Click OK** to save the settings and return to VirtualBox Manager.
+
+Here is the storage setup for FreeBSD Xfce. The disk is under **Controller: AHCI**, and the field on the right shows **SATA Port 0**.
+
+![The FreeBSD Xfce disk attached to SATA Port 0](docs/virtualbox/disk-on-sata-port-0.png)
 
 ## Start your virtual machine
 
@@ -69,7 +77,15 @@ Select your machine in VirtualBox Manager and **click Start**. A new window show
 | NomadBSD | You’ll see the Xfce desktop. NomadBSD signs you in automatically as `nomad`. |
 | helloSystem | You’ll see a menu bar at the top and the Filer window or desktop underneath. helloSystem signs you in automatically as `desktop`. |
 
-If an automatic sign-in ever stops at a login screen, use the username in the table and the initial password `OpenSesame`. The initial passwords are public. Change them on your own copy. For the original FreeBSD Xfce and GNOME editions, press **Alt+F2**, type `xterm` and press **Enter**. For Plasma, press **Alt+Space**, type `Konsole` and press **Enter**. For cwm, press **Super+Enter**. GhostBSD and NomadBSD use **Ctrl+Alt+T**. In helloSystem, click the desktop to activate Filer, then press **left Alt+T** on a PC keyboard. **Super** is the Windows key on a PC keyboard or the Command key on a Mac keyboard.
+If an automatic sign-in ever stops at a login screen, use the username in the table and the initial password `OpenSesame`. The initial passwords are public. To change them on your copy, first open a terminal.
+
+| Edition | How to open a terminal |
+| --- | --- |
+| FreeBSD Xfce or GNOME | Press **Alt+F2**, type `xterm` and press **Enter**. |
+| FreeBSD KDE Plasma | Press **Alt+Space**, type `Konsole` and press **Enter**. |
+| FreeBSD cwm | Press **Super+Enter**. Super is the Windows key on a PC keyboard or the Command key on a Mac keyboard. |
+| GhostBSD or NomadBSD | Press **Ctrl+Alt+T**. |
+| helloSystem | Click the desktop to activate Filer, then press **left Alt+T** on a PC keyboard. |
 
 In the terminal, press **Enter** after each command or password. When you type a password, the terminal shows no characters. The initial keyboard layout is US English.
 
@@ -86,9 +102,9 @@ Click inside the virtual machine before using a keyboard shortcut. **Super** is 
 
 Open **Applications** on the panel to find a program. To start a terminal, press **Alt+F2**, type `xterm` and press **Enter**. Use **Thunar** to browse your files.
 
-This edition uses Xfce Session `4.20.4`. The extracted disk takes up **10.1 GB** on your computer. [Release files and verification report](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/releases/tag/freebsd-15.1-xfce-46054179766-1)
+This edition uses Xfce Session `4.20.4`. The extracted disk takes up **10.1 GB** on your computer. [Release files and verification report](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/releases/tag/development-zip-xfce-48839505945-1)
 
-![FreeBSD with Xfce running in VirtualBox](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/releases/download/freebsd-15.1-xfce-46054179766-1/desktop.png)
+![FreeBSD with Xfce running in VirtualBox](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/releases/download/development-zip-xfce-48839505945-1/desktop.png)
 
 ### GNOME
 
@@ -129,9 +145,9 @@ Press **Super+P**, type the name of a program and press **Enter**. The bottom pa
 | **Super+Shift+1** through **Super+Shift+4** | Move the active window to the corresponding workspace. |
 | **Super+Shift+Q** | Sign out and return to the login screen. |
 
-This edition uses cwm `7.9`. The extracted disk takes up **10.0 GB** on your computer. [Release files and verification report](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/releases/tag/freebsd-15.1-cwm-46050044052-1)
+This edition uses cwm `7.9`. The extracted disk takes up **10.0 GB** on your computer. [Release files and verification report](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/releases/tag/development-zip-cwm-48839505945-1)
 
-![FreeBSD with cwm running in VirtualBox](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/releases/download/freebsd-15.1-cwm-46050044052-1/desktop.png)
+![FreeBSD with cwm running in VirtualBox](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/releases/download/development-zip-cwm-48839505945-1/desktop.png)
 
 ### GhostBSD
 
@@ -186,6 +202,8 @@ Wait until VirtualBox Manager shows **Powered Off** before you copy the disk or 
 Alfredo Llaquet-Alsina is a BSD enthusiast and a writer. His literary work is freely available at [www.TheCrumbs.org](https://www.thecrumbs.org/).
 
 ## Nerd Section
+
+The [independent verification record](docs/verification.md) identifies the original disks and records the graphical setup walkthrough and separate download checks.
 
 ### How the image is prepared and verified
 

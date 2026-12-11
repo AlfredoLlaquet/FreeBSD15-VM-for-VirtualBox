@@ -2,6 +2,11 @@ In this file, the agents must maintain the change history, record the decisions 
 
 # Maintaining the VirtualBox desktop collection
 
+
+## Before launching GitHub Actions
+
+The coordinator must first collect every participant’s current changes, commit and push them to GitHub, and confirm the remote branch contains them. Keep one current recovery section in this file. Before launch, record what is complete, what remains, any unresolved problem, the tests to run and the next step. Add the run number as soon as GitHub assigns it. A successor must be able to resume from the repository. Use documentation-only commits for status updates and rerun only the affected jobs.
+
 ## Directives and decisions
 
 - Update this record with each repository change. Keep the opening paragraph and the instruction in `AGENTS.md` verbatim.
@@ -32,6 +37,7 @@ All paths are relative to the root. Each entry in a grouped row has its own purp
 | `collection/editions.json`, `collection/guide.py` | Record hardware settings, source releases and archive checksums for all seven editions. Generate each disk’s printable instructions. |
 | `collection/verify.sh`, `collection/package.sh`, `collection/publish.sh` | Test a separate copy in VirtualBox, assemble and check the six files in the download, and verify uploaded files before making the release available. |
 | `collection/audit.py` | Download the public ZIP and its checksum list, verify all six entries, and compare the extracted VDI with the disk that passed its VirtualBox test. |
+| `collection/original-disks.json`, `collection/update_readme.py` | Preserve each original VDI’s filename and SHA-256 checksum. Update the README’s sizes and download links only after matching them to a successful public download check for that disk. |
 | `docs/screenshots/ghostbsd.png`, `docs/screenshots/nomadbsd.png`, `docs/screenshots/hellosystem.png` | Original GhostBSD MATE, NomadBSD Xfce, and helloSystem test screenshots. The README now links to the screenshot for each release. |
 | `editions/checkpoint.py`, `editions/get-checkpoint.sh`, `editions/export.py` | Build the base FreeBSD package checkpoint, retrieve its checked artifact, and provision and convert an overlay to VDI. |
 | `editions/host.sh`, `editions/vbox-host.sh` | Install host build tools and the pinned Oracle VirtualBox package. |
@@ -73,21 +79,22 @@ All paths are relative to the root. Each entry in a grouped row has its own purp
 
 - **December 11, 2026. Reading the final power state.** The NomadBSD shutdown test reached the point where VirtualBox was releasing the old console. A simultaneous state query returned `VBOX_E_INVALID_OBJECT_STATE`. The same VirtualBox host also reported that its console object was not ready during the OpenBSD collection’s shutdown test. The verifier now waits and asks for the state again in either case. Other errors still fail, and only an explicit Powered Off result passes.
 
-The ZIP release for nomadbsd uses the repeated VirtualBox check from [run 48839821684](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/actions/runs/48839821684). Wait for a successful shutdown result before packaging the original disk.
-
+- `docs/virtualbox/choose-existing-disk.png` — Show the existing-disk option and Finish button in the real VirtualBox wizard.
+- `docs/virtualbox/disk-on-sata-port-0.png` — Show the selected disk on the SATA controller and its port.
+- `docs/verification.md` — Record the independent settings walkthrough and compressed download checks.
 
 ## December 11, 2026 — Recovery checkpoint for the desktop collection
 
-Alfredo authorized work on the development branches of FreeBSD15-VM-for-VirtualBox, OtherBSD-VM-for-VirtualBox and OpenBSD8-VM-for-VirtualBox. Keep main and its existing releases unchanged. He wants ZIP files, with the original VDI and five accompanying files in each archive. The three READMEs use the same structure. A row marked “ZIP in preparation” must not offer a download until its test and public download audit have both passed.
+Keep work and releases on `development`. Never alter `main` or its downloads until Alfredo authorizes promotion. NomadBSD encountered a temporary error reading the VirtualBox console as the guest powered off. The corrected test passed. All seven have passed the two-boot desktop and guest shutdown tests.
 
-The README, packaging code and VirtualBox tests are committed here. The exact original VDI filenames and SHA-256 values are in `collection/original-disks.json` (the `name` field excludes the .vdi suffix). These identities were recovered from the original public releases. The source archive URLs and SHA-256 values are in `collection/editions.json`. Every test and archive can be recovered from those sources without reinstalling a guest. GitHub retains the successful test artifacts for 30 days. The source downloads and released ZIPs remain available after those artifacts expire.
-
-| Work | GitHub Actions run |
+| Task | Run |
 | --- | --- |
-| Original two-boot checks (all editions passed) | [48837072648](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/actions/runs/48837072648) |
-| Desktop and guest shutdown tests | [48838134043](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/actions/runs/48838134043) |
-| Repeated tests after a verification fix | [48839821684](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/actions/runs/48839821684) |
-| First ZIP publication and public download audit | [48839505945](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/actions/runs/48839505945) |
-| ZIP publication from the repeated tests | [48840488263](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/actions/runs/48840488263) |
+| Original two-boot checks (all passed) | [48837072648](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/actions/runs/48837072648) |
+| Guest shutdown tests | [48838134043](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/actions/runs/48838134043) |
+| Targeted shutdown retry | [48839821684](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/actions/runs/48839821684) |
+| ZIP creation and anonymous download audit | [48839505945](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/actions/runs/48839505945) |
+| ZIP audit for the targeted retry | [48840488263](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/actions/runs/48840488263) |
 
-**How to resume.** Open the run for each edition and read the named job. A failed sibling does not invalidate a successful job. The ZIP job must pass the final step that anonymously downloads the new ZIP, extracts the VDI and matches the original hash. Check that the release is a prerelease, has no standalone VDI and contains all advertised ZIP parts. Update the download row using their actual sizes and download URLs, and point the screenshot and report to the same release. The other sections of the README are already in place. If one test failed, use the job log and diagnostics to fix that test. Repeat only the affected editions. Use `[check disks EDITION]` in a development commit that changes a verifier or `collection/` and `[package ZIP EDITION RUN_NUMBER]` in a later development commit to use that successful test. Neither operation installs an operating system. Do not fast-forward main.
+**How to resume.** Check the individual edition jobs in the table. Preserve successful results. For an unfinished edition, use the job log and diagnostics before repeating a test. Test copies only. Never rebuild a guest to change packaging. An edition is ready when the release job downloads its public ZIP and matches the original disk checksum. Run `python3 collection/update_readme.py AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox` to fill verified links and sizes in the README. Review the diff on development. The working checklist is the download table and [independent verification record](docs/verification.md).
+
+Original download checksums and hardware settings are in `collection/editions.json`. The enduring VDI identities are in `collection/original-disks.json`. Successful proof artifacts live on GitHub Actions for 30 days. After that, the same source disks can be retested without reinstalling.
