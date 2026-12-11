@@ -37,7 +37,10 @@ class Keyboard:
                 # The guest can release its console between VirtualBox looking
                 # up the machine and reading its state. Read it again after the
                 # direct session closes. Only "poweroff" counts as success.
-                if "VBOX_E_INVALID_OBJECT_STATE" not in (error.stderr or ""):
+                detail = error.stderr or ""
+                releasing_console = ("VBOX_E_INVALID_OBJECT_STATE" in detail or
+                                     ("ConsoleWrap" in detail and "The object is not ready" in detail))
+                if not releasing_console:
                     raise
                 time.sleep(2)
                 continue
