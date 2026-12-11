@@ -90,6 +90,8 @@ All paths are relative to the root. Each entry in a grouped row has its own purp
 
 Keep work and releases on `development`. Never alter `main` or its downloads until Alfredo authorizes promotion. All seven desktops passed startup, graphical use, reboot and shutdown. Six ZIPs passed the public download audit. The original Plasma VDI is intact, but its three-part ZIP produced a ZIP64 header warning and GitHub refused to create the release tag after the branch advanced. Preserve the existing successful Plasma test; only packaging and publication need repeating. The new writer passed a three-volume test with a 4,400,671,390-byte compressed entry and no header warnings. The next packaging job reserves its tag before downloading the disk. Package Plasma only using its successful shutdown test.
 
+The next run uses saved revision `29bc164d92b8`. Package the verified Plasma disk. The guest itself needs no new test.
+
 | Task | Run |
 | --- | --- |
 | Original two-boot checks (all passed) | [48837072648](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/actions/runs/48837072648) |
